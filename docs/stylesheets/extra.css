@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Keshier Documentation Theme
+   Palette inspired by midnight indigo (#0a002f), electric violet (#412ad5),
+   and luminous periwinkle (#a1b1ff / #c7d2ff).
+   ========================================================================== */
+
+/* Dark mode (slate) — matches the midnight-violet palette */
+[data-md-color-scheme="slate"] {
+  --md-hue: 252;
+  --md-primary-fg-color: #412ad5;
+  --md-primary-fg-color--light: #6350e8;
+  --md-primary-fg-color--dark: #2c1aa3;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #c7d2ff;
+
+  --md-accent-fg-color: #a1b1ff;
+  --md-accent-fg-color--transparent: rgba(161, 177, 255, 0.14);
+
+  --md-default-bg-color: #0a002f;
+  --md-default-bg-color--light: #11063d;
+  --md-default-bg-color--lighter: #180b4f;
+  --md-default-bg-color--lightest: #272258;
+
+  --md-default-fg-color: #e4e8ff;
+  --md-default-fg-color--light: #a7b1e6;
+  --md-default-fg-color--lighter: #747cc2;
+  --md-default-fg-color--lightest: rgba(161, 177, 255, 0.14);
+
+  --md-typeset-a-color: #a1b1ff;
+  --md-code-bg-color: #120640;
+  --md-code-fg-color: #d7deff;
+  --md-code-hl-color: rgba(65, 42, 213, 0.35);
+
+  --md-footer-bg-color: #070022;
+  --md-footer-bg-color--dark: #050019;
+}
+
+/* Light mode (default) — crisp daylight companion */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #412ad5;
+  --md-primary-fg-color--light: #5b45eb;
+  --md-primary-fg-color--dark: #2c1aa3;
+  --md-accent-fg-color: #412ad5;
+  --md-accent-fg-color--transparent: rgba(65, 42, 213, 0.08);
+  --md-typeset-a-color: #412ad5;
+  --md-code-bg-color: #f4f5ff;
+}
+
+/* Refined headings in dark mode */
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: #c7d2ff;
+  letter-spacing: -0.02em;
+}
+
+[data-md-color-scheme="slate"] .md-typeset h1 {
+  color: #a1b1ff;
+  font-weight: 700;
+}
+
+[data-md-color-scheme="default"] .md-typeset h1 {
+  color: #0a002f;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Pill CTA buttons matching the electric-indigo pill style */
+.md-typeset .md-button {
+  border-radius: 9999px;
+  font-weight: 600;
+  padding: 0.65em 1.45em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.md-typeset .md-button--primary {
+  background-color: #412ad5;
+  border-color: #412ad5;
+  color: #e9edff;
+}
+
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background-color: #543ef0;
+  border-color: #543ef0;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(65, 42, 213, 0.45);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  border-color: #2d2666;
+  color: #c7d2ff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover {
+  border-color: #a1b1ff;
+  background-color: rgba(161, 177, 255, 0.1);
+  color: #ffffff;
+}
+
+/* Hero block on the landing page */
+.keshier-hero {
+  padding: 2.2rem 0 1.4rem;
+}
+
+.keshier-hero__eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px;
+  margin-bottom: 1rem;
+  background: rgba(65, 42, 213, 0.14);
+  color: #412ad5;
+  border: 1px solid rgba(65, 42, 213, 0.25);
+}
+
+[data-md-color-scheme="slate"] .keshier-hero__eyebrow {
+  background: rgba(161, 177, 255, 0.12);
+  color: #a1b1ff;
+  border-color: rgba(161, 177, 255, 0.25);
+}
+
+.keshier-hero__title {
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem) !important;
+  line-height: 1.18 !important;
+  margin: 0 0 0.75rem !important;
+}
+
+.keshier-hero__lead {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 40rem;
+  margin: 0 0 1.4rem;
+}
+
+[data-md-color-scheme="slate"] .keshier-hero__lead {
+  color: #9ba5e3;
+}
+
+.keshier-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Polished grid cards */
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+  background-color: #11063d;
+  border: 1px solid #241c57;
+  border-radius: 0.85rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover {
+  border-color: #543ef0;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(4, 0, 24, 0.55);
+}
+
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li {
+  border-radius: 0.85rem;
+  border: 1px solid #e3e6ff;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li:hover {
+  border-color: #412ad5;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(65, 42, 213, 0.1);
+}
+
+/* Subtle glass header in dark mode */
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  background-color: rgba(10, 0, 47, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1d144d;
+}
+
+/* Rounded code blocks */
+.md-typeset pre > code {
+  border-radius: 0.65rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .highlight pre > code {
+  border: 1px solid #221a54;
+}

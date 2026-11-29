@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 310" width="100%" role="img" aria-label="Inbound Webhook Pipeline">
+  <defs>
+    <marker id="w1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a1b1ff"/>
+    </marker>
+    <marker id="w2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d5cff"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="310" rx="16" fill="#0d0338" stroke="#241c57" stroke-width="1.5"/>
+
+  <!-- Top Row: Sync HTTP Path -->
+  <text x="32" y="34" fill="#747cc2" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1">SYNCHRONOUS HTTP RECEPTION (FAST)</text>
+
+  <rect x="32" y="48" width="210" height="72" rx="12" fill="#150a4c" stroke="#372b82" stroke-width="1.5"/>
+  <text x="137" y="76" text-anchor="middle" fill="#a1b1ff" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">POST /webhooks/...</text>
+  <text x="137" y="98" text-anchor="middle" fill="#c7d2ff" font-family="Inter, system-ui, sans-serif" font-size="11.5">Validate raw-body signature</text>
+
+  <line x1="242" y1="84" x2="294" y2="84" stroke="#a1b1ff" stroke-width="2" marker-end="url(#w1)"/>
+
+  <rect x="300" y="48" width="280" height="72" rx="12" fill="#1a0d5c" stroke="#412ad5" stroke-width="2"/>
+  <text x="440" y="76" text-anchor="middle" fill="#e4e8ff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">INSERT webhook_event</text>
+  <text x="440" y="98" text-anchor="middle" fill="#c7d2ff" font-family="Inter, system-ui, sans-serif" font-size="11.5">status = received · UNIQUE deduplication</text>
+
+  <line x1="580" y1="84" x2="632" y2="84" stroke="#a1b1ff" stroke-width="2" marker-end="url(#w1)"/>
+
+  <rect x="638" y="48" width="250" height="72" rx="12" fill="#150a4c" stroke="#372b82" stroke-width="1.5"/>
+  <text x="763" y="76" text-anchor="middle" fill="#a1b1ff" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700">Return 200 OK Immediately</text>
+  <text x="763" y="98" text-anchor="middle" fill="#c7d2ff" font-family="Inter, system-ui, sans-serif" font-size="11.5">No provider call during HTTP request</text>
+
+  <!-- Async connector -->
+  <line x1="440" y1="120" x2="440" y2="180" stroke="#6d5cff" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#w2)"/>
+  <text x="454" y="156" fill="#a1b1ff" font-family="JetBrains Mono, monospace" font-size="11">FOR UPDATE SKIP LOCKED</text>
+
+  <!-- Bottom Row: Async Worker Path -->
+  <text x="32" y="176" fill="#747cc2" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="1">ASYNCHRONOUS BACKGROUND WORKER</text>
+
+  <rect x="32" y="190" width="248" height="84" rx="12" fill="#150a4c" stroke="#372b82" stroke-width="1.5"/>
+  <text x="156" y="218" text-anchor="middle" fill="#a1b1ff" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700">1. Fetch Full Snapshot</text>
+  <text x="156" y="240" text-anchor="middle" fill="#c7d2ff" font-family="JetBrains Mono, monospace" font-size="11">provider.fetchSubscription()</text>
+  <text x="156" y="258" text-anchor="middle" fill="#747cc2" font-family="Inter, system-ui, sans-serif" font-size="11">Immune to out-of-order events</text>
+
+  <line x1="280" y1="232" x2="328" y2="232" stroke="#a1b1ff" stroke-width="2" marker-end="url(#w1)"/>
+
+  <rect x="334" y="190" width="256" height="84" rx="12" fill="#1a0d5c" stroke="#412ad5" stroke-width="2"/>
+  <text x="462" y="218" text-anchor="middle" fill="#e4e8ff" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700">2. Sync Subscription Mirror</text>
+  <text x="462" y="240" text-anchor="middle" fill="#c7d2ff" font-family="Inter, system-ui, sans-serif" font-size="11.5">Transactional upsert if newer</text>
+  <text x="462" y="258" text-anchor="middle" fill="#747cc2" font-family="JetBrains Mono, monospace" font-size="10.5">providerUpdatedAt &gt;= source_event_at</text>
+
+  <line x1="590" y1="232" x2="638" y2="232" stroke="#a1b1ff" stroke-width="2" marker-end="url(#w1)"/>
+
+  <rect x="644" y="190" width="244" height="84" rx="12" fill="#150a4c" stroke="#372b82" stroke-width="1.5"/>
+  <text x="766" y="218" text-anchor="middle" fill="#a1b1ff" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700">3. Mark Processed</text>
+  <text x="766" y="240" text-anchor="middle" fill="#c7d2ff" font-family="JetBrains Mono, monospace" font-size="11">status = processed</text>
+  <text x="766" y="258" text-anchor="middle" fill="#747cc2" font-family="Inter, system-ui, sans-serif" font-size="11">Backoff retry on transient errors</text>
+</svg>

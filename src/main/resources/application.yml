@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: keshier
+  datasource:
+    url: ${KESHIER_DB_URL:jdbc:postgresql://localhost:5432/keshier}
+    username: ${KESHIER_DB_USER:keshier}
+    password: ${KESHIER_DB_PASSWORD:keshier_local_password}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+keshier:
+  public-base-url: ${KESHIER_PUBLIC_BASE_URL:http://localhost:8080}
+  secrets-prefix: ${KESHIER_SECRETS_PREFIX:KESHIER_SECRET_}
+  admin-api-key: ${KESHIER_ADMIN_API_KEY:}
+  worker:
+    enabled: ${KESHIER_WORKER_ENABLED:true}
+  reconcile:
+    cron: ${KESHIER_RECONCILE_CRON:0 0 4 * * *}
+  retention:
+    enabled: ${KESHIER_RETENTION_ENABLED:true}
+    webhook-payload-days: ${KESHIER_WEBHOOK_PAYLOAD_RETENTION_DAYS:60}
+    cron: ${KESHIER_RETENTION_CRON:0 30 3 * * *}
+  idempotency:
+    ttl-hours: ${KESHIER_IDEMPOTENCY_TTL_HOURS:24}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: production
+
+logging:
+  structured:
+    format:
+      console: logstash

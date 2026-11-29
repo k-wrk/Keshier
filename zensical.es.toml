@@ -1,0 +1,140 @@
+[project]
+site_name = "Keshier"
+site_description = "Servicio de facturación y suscripciones multiproducto y multiproveedor, desacoplado de tus aplicaciones."
+site_url = "https://k-wrk.github.io/Keshier/es/"
+
+repo_url = "https://github.com/k-wrk/Keshier"
+repo_name = "k-wrk/Keshier"
+edit_uri = "edit/main/docs-es/"
+
+docs_dir = "docs-es"
+site_dir = "site/es"
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "Inicio" = "index.md" },
+  { "Primeros pasos" = [
+    { "Introducción" = "getting-started/introduction.md" },
+    { "Inicio rápido" = "getting-started/quickstart.md" },
+    { "Configuración" = "getting-started/configuration.md" },
+  ] },
+  { "Conceptos clave" = [
+    { "Autenticación" = "concepts/authentication.md" },
+    { "Clientes y ULID" = "concepts/customers.md" },
+    { "Catálogo (Planes y Precios)" = "concepts/catalog.md" },
+    { "Suscripciones y Entitlements" = "concepts/subscriptions-entitlements.md" },
+  ] },
+  { "Guías" = [
+    { "Despliegue con Docker" = "guides/docker-deployment.md" },
+    { "Configuración de Stripe + Keshier" = "guides/stripe.md" },
+    { "Integración de Checkout" = "guides/checkout-flow.md" },
+    { "Webhooks y Reconciliación" = "guides/webhooks-reconciliation.md" },
+    { "Proveedores de Pago y Hoja de Ruta" = "guides/custom-providers.md" },
+  ] },
+  { "Referencia de la API" = [
+    { "Convenciones y Errores" = "api/overview.md" },
+    { "Endpoints" = "api/endpoints.md" },
+  ] },
+  { "Arquitectura" = [
+    { "Despliegue en Producción" = "architecture/deployment.md" },
+    { "Modelo de Datos" = "architecture/data-model.md" },
+    { "Decisiones (ADR)" = "architecture/decisions.md" },
+  ] },
+]
+
+[project.theme]
+variant = "modern"
+language = "es"
+features = [
+  "announce.dismiss",
+  "content.action.edit",
+  "content.action.view",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "search.suggest",
+]
+
+[project.theme.icon]
+repo = "fontawesome/brands/github"
+
+[project.theme.font]
+text = "Inter"
+code = "JetBrains Mono"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Cambiar a modo claro"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Cambiar a modo oscuro"
+
+[[project.extra.alternate]]
+name = "English"
+link = "/Keshier/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Português"
+link = "/Keshier/pt/"
+lang = "pt-BR"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/Keshier/es/"
+lang = "es"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/k-wrk/Keshier"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}
