@@ -27,6 +27,7 @@ nav = [
   { "Guias" = [
     { "Painel Administrativo (Dashboard)" = "guides/admin-dashboard.md" },
     { "Implantação com Docker" = "guides/docker-deployment.md" },
+    { "Deploy com Konvey" = "guides/konvey-deployment.md" },
     { "Configuração do Stripe + Keshier" = "guides/stripe.md" },
     { "Integração de Checkout" = "guides/checkout-flow.md" },
     { "Webhooks e Reconciliação" = "guides/webhooks-reconciliation.md" },

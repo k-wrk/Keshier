@@ -99,53 +99,116 @@
   color: #ffffff;
 }
 
-/* Hero block on the landing page */
-.keshier-hero {
-  padding: 2.2rem 0 1.4rem;
+/* Full-width Bun-inspired Landing Page */
+.keshier-landing {
+  max-width: 58rem;
+  margin: 0 auto;
 }
 
-.keshier-hero__eyebrow {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.8rem;
-  border-radius: 9999px;
-  margin-bottom: 1rem;
-  background: rgba(65, 42, 213, 0.14);
-  color: #412ad5;
-  border: 1px solid rgba(65, 42, 213, 0.25);
+.keshier-hero-center {
+  text-align: center;
+  padding: 2.2rem 0 1.8rem;
 }
 
-[data-md-color-scheme="slate"] .keshier-hero__eyebrow {
-  background: rgba(161, 177, 255, 0.12);
-  color: #a1b1ff;
-  border-color: rgba(161, 177, 255, 0.25);
+.keshier-mascot {
+  width: 164px;
+  height: 164px;
+  object-fit: contain;
+  margin: 0 auto 1.25rem;
+  display: block;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
-.keshier-hero__title {
-  font-size: clamp(1.55rem, 2.4vw, 2.15rem) !important;
-  line-height: 1.18 !important;
-  margin: 0 0 0.75rem !important;
+.keshier-hero-title {
+  font-size: clamp(2rem, 4vw, 3.1rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.035em !important;
+  margin: 0 auto 1rem !important;
+  max-width: 44rem;
 }
 
-.keshier-hero__lead {
-  font-size: 0.95rem;
-  line-height: 1.6;
+[data-md-color-scheme="slate"] .keshier-hero-title {
+  background: linear-gradient(135deg, #ffffff 30%, #a1b1ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.keshier-hero-subtitle {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 39rem;
+  margin: 0 auto 1.6rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.keshier-install-box {
   max-width: 40rem;
-  margin: 0 0 1.4rem;
+  margin: 0 auto 1.5rem;
+  text-align: left;
 }
 
-[data-md-color-scheme="slate"] .keshier-hero__lead {
-  color: #9ba5e3;
-}
-
-.keshier-hero__actions {
+.keshier-cta-row {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 1.5rem;
+}
+
+/* Terminal / API showcase */
+.keshier-terminal {
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid #241c57;
+  background: #0d0436;
+  box-shadow: 0 20px 50px rgba(4, 0, 24, 0.55);
+  margin: 2rem 0;
+}
+
+.keshier-terminal__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  background: #14084a;
+  border-bottom: 1px solid #241c57;
+}
+
+.keshier-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.keshier-dot--red { background: #ef4444; }
+.keshier-dot--yellow { background: #f59e0b; }
+.keshier-dot--green { background: #22c55e; }
+
+.keshier-terminal__title {
+  margin-left: 0.5rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: #a7b1e6;
+}
+
+.keshier-terminal pre {
+  margin: 0 !important;
+}
+
+.keshier-terminal pre > code {
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 0.8rem !important;
+  line-height: 1.55 !important;
+}
+
+.keshier-section-title {
+  text-align: center;
+  margin-top: 2.2rem !important;
+  margin-bottom: 1.2rem !important;
 }
 
 /* Polished grid cards */

@@ -1,91 +1,135 @@
 ---
+title: Keshier — Facturación y Suscripciones Multiproducto
 hide:
   - navigation
   - toc
 ---
 
-<div class="keshier-hero" markdown>
+<div class="keshier-landing" markdown>
 
-<span class="keshier-hero__eyebrow">Facturación y Suscripciones Open-Source</span>
+<div class="keshier-hero-center" markdown>
+<img src="assets/keshier-mascot.png" alt="Mascota Keshier" class="keshier-mascot" />
 
-# Facturación simplificada para equipos multiproducto. {.keshier-hero__title}
+<h1 class="keshier-hero-title">Facturación simplificada para equipos multiproducto.</h1>
 
-<p class="keshier-hero__lead">Keshier es un servicio independiente de facturación y suscripciones <strong>multiproducto y multiproveedor</strong>. Tus aplicaciones nunca hablan directamente con Stripe, PayPal o PagSeguro — solo se comunican con Keshier.</p>
+<p class="keshier-hero-subtitle">
+Keshier es un servicio independiente de <strong>facturación y suscripciones multiproducto y multiproveedor</strong> con Panel de Administración integrado. Tus aplicaciones nunca hablan directamente con Stripe, PayPal o PagSeguro — solo hablan con Keshier.
+</p>
 
-<div class="keshier-hero__actions" markdown>
-[Primeros pasos :lucide-arrow-right:](getting-started/quickstart.md){ .md-button .md-button--primary }
-[Referencia de la API](api/endpoints.md){ .md-button }
-[Repositorio en GitHub](https://github.com/k-wrk/Keshier){ .md-button }
+<div class="keshier-install-box" markdown>
+```bash
+git clone https://github.com/k-wrk/keshier.git && cd keshier && docker compose up -d
+```
 </div>
+
+<div class="keshier-cta-row" markdown>
+[Inicio rápido →](getting-started/quickstart.md){ .md-button .md-button--primary }
+[Panel Admin](guides/admin-dashboard.md){ .md-button }
+[Referencia de API](api/endpoints.md){ .md-button }
+[GitHub](https://github.com/k-wrk/Keshier){ .md-button }
+</div>
+</div>
+
+---
+
+<div class="keshier-terminal" markdown>
+<div class="keshier-terminal__bar">
+  <span class="keshier-dot keshier-dot--red"></span>
+  <span class="keshier-dot keshier-dot--yellow"></span>
+  <span class="keshier-dot keshier-dot--green"></span>
+  <span class="keshier-terminal__title">POST /v1/checkout-sessions  ·  Keshier v1.0</span>
+</div>
+
+```text
+$ curl -X POST https://billing.example.com/v1/checkout-sessions \
+  -H "Authorization: Bearer ksh_live_..." \
+  -H "Idempotency-Key: chk_01J9X7Q2..." \
+  -d '{"customerId":"cus_01J9...","priceId":"prc_pro_monthly","successUrl":"https://app.example.com/ok"}'
+
+HTTP/1.1 200 OK
+{
+  "id": "cs_01J9X7Q5M8W2...",
+  "status": "OPEN",
+  "provider": "STRIPE",
+  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_live_..."
+}
+
+✓ Webhook verificado y deduplicado en PostgreSQL (FOR UPDATE SKIP LOCKED)
+✓ Snapshot completo de la suscripción sincronizado → status: ACTIVE
+✓ GET /v1/customers/cus_01J9.../entitlements → ["pro", "seats:10"]
+```
+</div>
+
+---
+
+<h2 class="keshier-section-title">¿Por qué Keshier?</h2>
+
+<div class="grid cards" markdown>
+
+-   :lucide-layers: **Núcleo agnóstico de proveedor**
+
+    ---
+
+    Integra tus apps una sola vez contra `/v1`. Cambia o agrega proveedores de pago detrás de `BillingProvider` sin tocar el código de tus productos.
+
+-   :lucide-layout-dashboard: **Panel Admin integrado**
+
+    ---
+
+    Administra proveedores, productos, planes, precios, API Keys, clientes, suscripciones y reintentos de webhooks directamente en `/admin/` en el mismo contenedor.
+
+-   :lucide-user-check: **Cliente global único (ULID)**
+
+    ---
+
+    Una sola identidad de cliente compartida entre todos tus productos, con aislamiento estricto por API Key para que cada producto vea solo sus suscripciones.
+
+-   :lucide-shield-check: **Sincronizado por snapshot e idempotente**
+
+    ---
+
+    Webhooks deduplicados en PostgreSQL y procesados por workers `FOR UPDATE SKIP LOCKED` que sincronizan el snapshot completo — inmune a eventos fuera de orden.
 
 </div>
 
 ---
 
-## ¿Por qué Keshier?
+<h2 class="keshier-section-title">Explora la documentación</h2>
 
 <div class="grid cards" markdown>
 
--   :lucide-layers:{ .lg .middle } **Núcleo agnóstico al proveedor**
-
-    ---
-
-    Integra tus aplicaciones una sola vez contra `/v1`. Cambia o añade proveedores de pago detrás de `BillingProvider` sin tocar el código de tus productos.
-
--   :lucide-user-check:{ .lg .middle } **Cliente global único (ULID)**
-
-    ---
-
-    Una única identidad de cliente compartida entre todos tus productos, mientras que el aislamiento estricto por API Key garantiza que cada producto solo vea sus propias suscripciones.
-
--   :lucide-shield-check:{ .lg .middle } **Sincronizado por instantáneas e idempotente**
-
-    ---
-
-    Los webhooks se deduplican en PostgreSQL y se procesan mediante workers con `FOR UPDATE SKIP LOCKED` que sincronizan instantáneas completas del proveedor — inmune a eventos fuera de orden.
-
--   :lucide-container:{ .lg .middle } **Portable en la nube por diseño**
-
-    ---
-
-    Se ejecuta en cualquier lugar con Docker y PostgreSQL estándar. Sin brokers de mensajería propietarios, sin dependencia de un proveedor cloud y con migraciones de Flyway desde el primer día.
-
-</div>
-
-## Explora la documentación
-
-<div class="grid cards" markdown>
-
--   :lucide-rocket:{ .lg .middle } **Primeros pasos**
+-   :lucide-rocket: **Primeros pasos**
 
     ---
 
     Ejecuta Keshier localmente en 5 minutos con Docker Compose, crea tu primer plan y realiza tu primera llamada a la API.
 
-    [:lucide-arrow-right: Guía de inicio rápido](getting-started/quickstart.md)
+    [Guía de inicio rápido →](getting-started/quickstart.md)
 
--   :lucide-book-open:{ .lg .middle } **Conceptos clave**
-
-    ---
-
-    Aprende cómo funcionan en conjunto las API Keys, los clientes ULID, los catálogos B2C/B2B y los entitlements agregados.
-
-    [:lucide-arrow-right: Explorar conceptos](concepts/authentication.md)
-
--   :lucide-code-2:{ .lg .middle } **Guías de integración**
+-   :lucide-book-open: **Conceptos clave**
 
     ---
 
-    Guías paso a paso para checkout alojado, polling en `successUrl`, configuración de Stripe, webhooks y proveedores personalizados.
+    Aprende cómo funcionan juntos las API Keys, clientes ULID, catálogos B2C/B2B y entitlements agregados.
 
-    [:lucide-arrow-right: Integración de checkout](guides/checkout-flow.md)
+    [Explorar conceptos →](concepts/authentication.md)
 
--   :lucide-braces:{ .lg .middle } **Referencia de la API**
+-   :lucide-code-2: **Guías de integración**
 
     ---
 
-    Catálogo completo de endpoints `/v1` con payloads de petición/respuesta, convenciones y respuestas de error RFC 9457.
+    Recorridos paso a paso para el Panel Admin, checkout alojado, configuración de Stripe, despliegue con Docker y webhooks.
 
-    [:lucide-arrow-right: Consultar la referencia de la API](api/endpoints.md)
+    [Guía del Panel Admin →](guides/admin-dashboard.md)
+
+-   :lucide-braces: **Referencia de API**
+
+    ---
+
+    Catálogo completo de endpoints `/v1` con payloads de solicitud/respuesta, convenciones y errores RFC 9457.
+
+    [Ver referencia de API →](api/endpoints.md)
+
+</div>
 
 </div>
