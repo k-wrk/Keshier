@@ -13,7 +13,12 @@ O Keshier segue a metodologia twelve-factor: **toda a configuração em tempo de
 | `KESHIER_DB_USER` | `keshier` | Usuário do PostgreSQL. |
 | `KESHIER_DB_PASSWORD` | `keshier_local_password` | Senha do PostgreSQL. |
 | `KESHIER_SECRETS_PREFIX` | `KESHIER_SECRET_` | Prefixo usado pelo `EnvSecretResolver` para localizar segredos de provedores. |
-| `KESHIER_ADMIN_API_KEY` | *(vazio — desabilitado)* | Chave Bearer mestra para `/v1/admin/**` (suporta `file:/path` para segredos montados). Deixe vazio para desabilitar os endpoints administrativos. |
+| `KESHIER_ADMIN_API_KEY` | *(vazio — desabilitado)* | Chave Bearer mestra para `/v1/admin/**` (suporta `file:/path` para segredos montados). Deixe vazio para desabilitar acesso admin via Bearer. |
+| `KESHIER_DEPLOY_CONFIG` | *(vazio)* | Caminho para o arquivo `keshier-deploy.json` que configura o painel `/admin/` e as credenciais do Superadmin (suporta `file:/path`). Veja [Painel Administrativo](../guides/admin-dashboard.md). |
+| `KESHIER_DASHBOARD_ENABLED` | *(automático)* | Habilita ou desabilita o login em `/admin/`. Padrão `true` quando credenciais de Superadmin são fornecidas. |
+| `KESHIER_DASHBOARD_SESSION_TTL_MINUTES` | `480` | Tempo de vida da sessão do painel em minutos (padrão: 8 horas; faixa `5` a `43200`). |
+| `KESHIER_SUPERADMIN_EMAIL` | *(vazio)* | Email do Superadmin via variável de ambiente quando não usar `keshier-deploy.json`. |
+| `KESHIER_SUPERADMIN_PASSWORD` | *(vazio)* | Senha do Superadmin (texto puro, hash BCrypt ou `file:/path`) quando não usar `keshier-deploy.json`. |
 | `KESHIER_PUBLIC_BASE_URL` | `http://localhost:8080` | URL base pública do serviço Keshier (por exemplo, `https://billing.example.com`). |
 | `KESHIER_WORKER_ENABLED` | `true` | Habilita ou desabilita o worker de processamento de webhooks em segundo plano. |
 | `KESHIER_RECONCILE_CRON` | `0 0 4 * * *` | Expressão cron do Spring para o job agendado de reconciliação (padrão: 04:00 diariamente). |

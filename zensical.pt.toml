@@ -25,6 +25,7 @@ nav = [
     { "Assinaturas e Permissões" = "concepts/subscriptions-entitlements.md" },
   ] },
   { "Guias" = [
+    { "Painel Administrativo (Dashboard)" = "guides/admin-dashboard.md" },
     { "Implantação com Docker" = "guides/docker-deployment.md" },
     { "Configuração do Stripe + Keshier" = "guides/stripe.md" },
     { "Integração de Checkout" = "guides/checkout-flow.md" },

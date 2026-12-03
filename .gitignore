@@ -20,3 +20,11 @@ out/
 # Documentation build (Zensical)
 site/
 .cache/
+
+# Deploy config with superadmin secrets (never commit)
+keshier-deploy.json
+
+# Dashboard frontend build artifacts
+dashboard/node_modules/
+dashboard/dist/
+src/main/resources/static/admin/

@@ -25,6 +25,7 @@ nav = [
     { "Subscriptions & Entitlements" = "concepts/subscriptions-entitlements.md" },
   ] },
   { "Guides" = [
+    { "Admin Dashboard" = "guides/admin-dashboard.md" },
     { "Deploy with Docker" = "guides/docker-deployment.md" },
     { "Stripe + Keshier Setup" = "guides/stripe.md" },
     { "Checkout Integration" = "guides/checkout-flow.md" },

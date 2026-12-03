@@ -44,6 +44,8 @@ class KeshierApplicationTests {
 
         assertEquals(
             listOf(
+                "admin_session",
+                "admin_user",
                 "api_client",
                 "customer",
                 "customer_provider_ref",

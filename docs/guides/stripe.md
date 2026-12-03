@@ -84,70 +84,100 @@ Set the required variables in your `.env`, container environment, or secret mana
 
 ---
 
-## Step 3: Register Account, Plan & Price via the Admin API
+## Step 3: Register Account, Plan & Price
 
-Use your `KESHIER_ADMIN_API_KEY` to register your Stripe account, product, API client, plan, and Stripe `price_...` ID — **no direct database access required**:
+You can register your Stripe account, product, API key, plan, and Stripe `price_...` ID visually in the built-in **[Admin Dashboard](admin-dashboard.md)** (`/admin/`) or automate it via the Admin API (`cURL`) — **no direct database access required**:
 
-```bash
-export KESHIER_URL="http://localhost:8080"
-export ADMIN_KEY="ksh_admin_change_me"
+=== "Admin Dashboard (/admin/)"
 
-# 1. Register the Stripe provider account
-curl -s -X POST "$KESHIER_URL/v1/admin/provider-accounts" \
-  -H "Authorization: Bearer $ADMIN_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "provider": "stripe",
-    "key": "main",
-    "displayName": "Stripe Main",
-    "country": "US",
-    "secretRef": "STRIPE_MAIN"
-  }' | jq
+    Open `http://localhost:8080/admin/` (or `https://billing.yourdomain.com/admin/`) and sign in with your Superadmin credentials from `keshier-deploy.json`:
 
-# 2. Create your product
-curl -s -X POST "$KESHIER_URL/v1/admin/products" \
-  -H "Authorization: Bearer $ADMIN_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"key": "acme-app", "name": "Acme App"}' | jq
+    1. **Register the Stripe provider account:**
+       - Go to **Provider Accounts → New Provider Account**.
+       - Set **Provider** to `stripe`, **Account Key** to `main`, **Display Name** to `Stripe Main`, **Secret Ref** to `STRIPE_MAIN`, and **Country** to `US` (or your country), then click **Save**.
+    2. **Create your product:**
+       - Go to **Products & Plans → New Product**.
+       - Enter **Product Key** `acme-app` and **Display Name** `Acme App`, then click **Create Product**.
+    3. **Generate a product API key:**
+       - Click **Manage catalog** on the `Acme App` card and switch to the **API Clients** tab.
+       - Click **Issue API Key**, enter a name (e.g., `Acme Backend`), and click **Generate Key**.
+       - Copy the generated `ksh_...` key from the modal (it is shown **only once**) and store it in your product's secret manager.
+    4. **Create the plan and its entitlements:**
+       - Switch back to the **Plans & Prices** tab and click **New Plan**.
+       - Fill in **Plan Key** `pro`, **Plan Name** `Pro Plan`, **Segment** `B2C`, **Billing Model** `flat`, **Past Due Grace Days** `7`, and set **Features (JSON)**:
+         ```json
+         {
+           "flags": { "export_hd": true },
+           "limits": { "extra_projects": { "value": 10, "merge": "sum" } }
+         }
+         ```
+       - Click **Save Plan**.
+    5. **Link your Stripe Price ID:**
+       - On the `Pro Plan` card, click **Add Price**.
+       - Select `Stripe Main (stripe/main)`, paste your real Stripe **Provider Price ID** (`price_...`), set **Currency** `USD`, **Interval** `month`, **Count** `1`, and **Amount (minor units)** `1990` (for USD \$19.90), then click **Add Price**.
 
-# 3. Generate a product API key (returned once — save it in your product's secret manager)
-export API_KEY=$(curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/api-clients" \
-  -H "Authorization: Bearer $ADMIN_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Acme Backend"}' | jq -r .apiKey)
+=== "Admin API (cURL)"
 
-echo "Product API key: $API_KEY"
+    ```bash
+    export KESHIER_URL="http://localhost:8080"
+    export ADMIN_KEY="ksh_admin_change_me"
 
-# 4. Create the plan and its entitlements
-curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/plans" \
-  -H "Authorization: Bearer $ADMIN_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "key": "pro",
-    "name": "Pro Plan",
-    "segment": "B2C",
-    "billingModel": "flat",
-    "features": {
-      "flags": { "export_hd": true },
-      "limits": { "extra_projects": { "value": 10, "merge": "sum" } }
-    },
-    "pastDueGraceDays": 7
-  }' | jq
+    # 1. Register the Stripe provider account
+    curl -s -X POST "$KESHIER_URL/v1/admin/provider-accounts" \
+      -H "Authorization: Bearer $ADMIN_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "provider": "stripe",
+        "key": "main",
+        "displayName": "Stripe Main",
+        "country": "US",
+        "secretRef": "STRIPE_MAIN"
+      }' | jq
 
-# 5. Link your Stripe Price ID (replace price_1234567890 with your real Stripe Price ID)
-curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/plans/pro/prices" \
-  -H "Authorization: Bearer $ADMIN_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "provider": "stripe",
-    "providerAccountKey": "main",
-    "providerPriceId": "price_1234567890",
-    "currency": "USD",
-    "interval": "month",
-    "intervalCount": 1,
-    "amountMinor": 1990
-  }' | jq
-```
+    # 2. Create your product
+    curl -s -X POST "$KESHIER_URL/v1/admin/products" \
+      -H "Authorization: Bearer $ADMIN_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"key": "acme-app", "name": "Acme App"}' | jq
+
+    # 3. Generate a product API key (returned once — save it in your product's secret manager)
+    export API_KEY=$(curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/api-clients" \
+      -H "Authorization: Bearer $ADMIN_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"name": "Acme Backend"}' | jq -r .apiKey)
+
+    echo "Product API key: $API_KEY"
+
+    # 4. Create the plan and its entitlements
+    curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/plans" \
+      -H "Authorization: Bearer $ADMIN_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "key": "pro",
+        "name": "Pro Plan",
+        "segment": "B2C",
+        "billingModel": "flat",
+        "features": {
+          "flags": { "export_hd": true },
+          "limits": { "extra_projects": { "value": 10, "merge": "sum" } }
+        },
+        "pastDueGraceDays": 7
+      }' | jq
+
+    # 5. Link your Stripe Price ID (replace price_1234567890 with your real Stripe Price ID)
+    curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/plans/pro/prices" \
+      -H "Authorization: Bearer $ADMIN_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "provider": "stripe",
+        "providerAccountKey": "main",
+        "providerPriceId": "price_1234567890",
+        "currency": "USD",
+        "interval": "month",
+        "intervalCount": 1,
+        "amountMinor": 1990
+      }' | jq
+    ```
 
 ---
 
@@ -164,7 +194,8 @@ curl -s -X POST "$KESHIER_URL/v1/admin/products/acme-app/plans/pro/prices" \
 4. Run a complete checkout flow:
 
     ```bash
-    export API_KEY="ksh_local_dev_secret_key"
+    # Use the API_KEY generated in Step 3
+    export API_KEY="<your-product-api-key>"
 
     # 1. Create or fetch customer ULID
     ULID=$(curl -s -X POST http://localhost:8080/v1/customers \

@@ -197,10 +197,15 @@ Public endpoint called by payment providers (e.g., `POST /webhooks/stripe/main`)
 
 ## Admin API (`/v1/admin/**`)
 
-Protected by `Authorization: Bearer <KESHIER_ADMIN_API_KEY>` (`ROLE_ADMIN`). Disabled automatically if `KESHIER_ADMIN_API_KEY` is not configured.
+Protected by `ROLE_ADMIN`, accepting either `Authorization: Bearer <KESHIER_ADMIN_API_KEY>` or a valid Admin Dashboard session cookie (`keshier_admin_session`, with `X-Requested-With: KeshierDashboard` required on cookie-authenticated mutations).
 
 | Method | Path | Description |
 | :--- | :--- | :--- |
+| `GET` | `/v1/admin/auth/status` | *(Public)* Check whether Admin Dashboard login is enabled. |
+| `POST` | `/v1/admin/auth/login` | *(Public)* Authenticate Superadmin and set `HttpOnly` session cookie. |
+| `POST` | `/v1/admin/auth/logout` | *(Public)* Revoke the current session and clear the session cookie. |
+| `GET` | `/v1/admin/auth/me` | Return current authenticated admin identity (`email`, `role`, `authMethod`). |
+| `GET` | `/v1/admin/overview` | Aggregated operational KPIs (products, plans, customers, subscriptions & webhooks by status). |
 | `POST` | `/v1/admin/provider-accounts` | Register a payment provider account (`stripe`, `paypal`, `pagseguro`). |
 | `GET` | `/v1/admin/provider-accounts` | List registered provider accounts. |
 | `PATCH` | `/v1/admin/provider-accounts/{id}` | Update `displayName`, `country`, `secretRef`, or `active`. |
@@ -211,10 +216,18 @@ Protected by `Authorization: Bearer <KESHIER_ADMIN_API_KEY>` (`ROLE_ADMIN`). Dis
 | `GET` | `/v1/admin/products/{productKey}/api-clients` | List API clients for a product (prefixes only, never hashes or raw keys). |
 | `DELETE` | `/v1/admin/products/{productKey}/api-clients/{clientId}` | Revoke an active API client (`204 No Content`). |
 | `POST` | `/v1/admin/products/{productKey}/plans` | Create a plan (`segment`, `billingModel`, `features`, `pastDueGraceDays`). |
-| `GET` | `/v1/admin/products/{productKey}/plans` | List active plans for a product. |
+| `GET` | `/v1/admin/products/{productKey}/plans` | List plans for a product (pass `?includeInactive=true` to include inactive plans). |
 | `PATCH` | `/v1/admin/products/{productKey}/plans/{planKey}` | Update `name`, `features`, `pastDueGraceDays`, or `active`. |
+| `GET` | `/v1/admin/products/{productKey}/plans/{planKey}/prices` | List all prices (active and inactive) for a plan. |
 | `POST` | `/v1/admin/products/{productKey}/plans/{planKey}/prices` | Link a provider price (`providerPriceId`, `currency`, `interval`, `amountMinor`) to a plan. |
 | `PATCH` | `/v1/admin/products/{productKey}/plans/{planKey}/prices/{priceId}` | Update `amountMinor` or deactivate (`active: false`). |
+| `GET` | `/v1/admin/customers` | Search customers (`?q=&limit=&offset=`) by email, name, or ULID. |
+| `GET` | `/v1/admin/customers/{customerId}` | Fetch customer detail with linked provider refs and subscriptions. |
+| `GET` | `/v1/admin/subscriptions` | List subscriptions with optional `?productKey=`, `?status=`, and `?customerId=` filters. |
+| `GET` | `/v1/admin/webhooks` | List inbound webhook events with optional `?status=` and `?providerAccountId=` filters. |
+| `GET` | `/v1/admin/webhooks/{id}` | Inspect full webhook event detail (`payloadJson` and `lastError`). |
+| `POST` | `/v1/admin/webhooks/{id}/retry` | Reset attempts and requeue a `failed` or `ignored` webhook event for processing. |
+| `POST` | `/v1/admin/reconcile` | Trigger an on-demand reconciliation run and return the `ReconcileReport`. |
 
 ---
 

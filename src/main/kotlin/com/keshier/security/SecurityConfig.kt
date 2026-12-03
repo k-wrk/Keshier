@@ -46,6 +46,8 @@ class SecurityConfig(
                     .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/prometheus").permitAll()
                     .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                     .requestMatchers("/webhooks/**").permitAll()
+                    .requestMatchers("/admin", "/admin/**").permitAll()
+                    .requestMatchers("/v1/admin/auth/status", "/v1/admin/auth/login", "/v1/admin/auth/logout").permitAll()
                     .requestMatchers("/v1/admin/**").hasRole("ADMIN")
                     .anyRequest().hasRole("PRODUCT")
             }

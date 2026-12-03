@@ -27,6 +27,12 @@ keshier:
   public-base-url: ${KESHIER_PUBLIC_BASE_URL:http://localhost:8080}
   secrets-prefix: ${KESHIER_SECRETS_PREFIX:KESHIER_SECRET_}
   admin-api-key: ${KESHIER_ADMIN_API_KEY:}
+  deploy-config: ${KESHIER_DEPLOY_CONFIG:}
+  dashboard:
+    enabled: ${KESHIER_DASHBOARD_ENABLED:}
+    session-ttl-minutes: ${KESHIER_DASHBOARD_SESSION_TTL_MINUTES:480}
+    superadmin-email: ${KESHIER_SUPERADMIN_EMAIL:}
+    superadmin-password: ${KESHIER_SUPERADMIN_PASSWORD:}
   worker:
     enabled: ${KESHIER_WORKER_ENABLED:true}
   reconcile:

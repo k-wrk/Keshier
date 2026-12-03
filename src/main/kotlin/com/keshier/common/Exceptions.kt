@@ -19,6 +19,12 @@ class NotFoundException(code: String, message: String) :
 class ForbiddenException(code: String = "forbidden", message: String) :
     KeshierException(HttpStatus.FORBIDDEN, code, message)
 
+class UnauthorizedException(code: String = "unauthorized", message: String) :
+    KeshierException(HttpStatus.UNAUTHORIZED, code, message)
+
+class TooManyRequestsException(code: String = "too_many_requests", message: String) :
+    KeshierException(HttpStatus.TOO_MANY_REQUESTS, code, message)
+
 class BadRequestException(code: String = "bad_request", message: String) :
     KeshierException(HttpStatus.BAD_REQUEST, code, message)
 

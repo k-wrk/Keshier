@@ -197,10 +197,15 @@ Endpoint público chamado pelos provedores de pagamento (por exemplo, `POST /web
 
 ## Admin API (`/v1/admin/**`)
 
-Protegida por `Authorization: Bearer <KESHIER_ADMIN_API_KEY>` (`ROLE_ADMIN`). Desabilitada automaticamente se `KESHIER_ADMIN_API_KEY` não estiver configurada.
+Protegida por `ROLE_ADMIN`, aceitando `Authorization: Bearer <KESHIER_ADMIN_API_KEY>` **ou** um cookie de sessão válido do Painel Administrativo (`keshier_admin_session`, exigindo o header `X-Requested-With: KeshierDashboard` em requisições mutáveis por cookie).
 
 | Método | Caminho | Descrição |
 | :--- | :--- | :--- |
+| `GET` | `/v1/admin/auth/status` | *(Público)* Verifica se o login do Painel Administrativo está habilitado. |
+| `POST` | `/v1/admin/auth/login` | *(Público)* Autentica o Superadmin e define o cookie de sessão `HttpOnly`. |
+| `POST` | `/v1/admin/auth/logout` | *(Público)* Revoga a sessão atual e limpa o cookie. |
+| `GET` | `/v1/admin/auth/me` | Retorna a identidade do admin autenticado (`email`, `role`, `authMethod`). |
+| `GET` | `/v1/admin/overview` | KPIs operacionais agregados (produtos, planos, clientes, assinaturas e webhooks por status). |
 | `POST` | `/v1/admin/provider-accounts` | Registra uma conta de provedor de pagamento (`stripe`, `paypal`, `pagseguro`). |
 | `GET` | `/v1/admin/provider-accounts` | Lista as contas de provedores registradas. |
 | `PATCH` | `/v1/admin/provider-accounts/{id}` | Atualiza `displayName`, `country`, `secretRef` ou `active`. |
@@ -211,10 +216,18 @@ Protegida por `Authorization: Bearer <KESHIER_ADMIN_API_KEY>` (`ROLE_ADMIN`). De
 | `GET` | `/v1/admin/products/{productKey}/api-clients` | Lista clientes de API de um produto (apenas prefixos, nunca hashes ou chaves brutas). |
 | `DELETE` | `/v1/admin/products/{productKey}/api-clients/{clientId}` | Revoga um cliente de API ativo (`204 No Content`). |
 | `POST` | `/v1/admin/products/{productKey}/plans` | Cria um plano (`segment`, `billingModel`, `features`, `pastDueGraceDays`). |
-| `GET` | `/v1/admin/products/{productKey}/plans` | Lista planos ativos de um produto. |
+| `GET` | `/v1/admin/products/{productKey}/plans` | Lista planos de um produto (passe `?includeInactive=true` para incluir inativos). |
 | `PATCH` | `/v1/admin/products/{productKey}/plans/{planKey}` | Atualiza `name`, `features`, `pastDueGraceDays` ou `active`. |
+| `GET` | `/v1/admin/products/{productKey}/plans/{planKey}/prices` | Lista todos os preços (ativos e inativos) de um plano. |
 | `POST` | `/v1/admin/products/{productKey}/plans/{planKey}/prices` | Vincula um preço do provedor (`providerPriceId`, `currency`, `interval`, `amountMinor`) a um plano. |
 | `PATCH` | `/v1/admin/products/{productKey}/plans/{planKey}/prices/{priceId}` | Atualiza `amountMinor` ou desativa (`active: false`). |
+| `GET` | `/v1/admin/customers` | Busca clientes (`?q=&limit=&offset=`) por email, nome ou ULID. |
+| `GET` | `/v1/admin/customers/{customerId}` | Detalhe do cliente com referências de provedor e assinaturas. |
+| `GET` | `/v1/admin/subscriptions` | Lista assinaturas com filtros opcionais `?productKey=`, `?status=` e `?customerId=`. |
+| `GET` | `/v1/admin/webhooks` | Lista eventos de webhook com filtros opcionais `?status=` e `?providerAccountId=`. |
+| `GET` | `/v1/admin/webhooks/{id}` | Inspeciona o detalhe completo de um webhook (`payloadJson` e `lastError`). |
+| `POST` | `/v1/admin/webhooks/{id}/retry` | Zera tentativas e reenfileira um webhook `failed` ou `ignored`. |
+| `POST` | `/v1/admin/reconcile` | Dispara uma reconciliação sob demanda e retorna o `ReconcileReport`. |
 
 ---
 

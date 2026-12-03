@@ -1,3 +1,11 @@
+FROM node:22-alpine AS dashboard-build
+WORKDIR /dashboard
+
+COPY dashboard/package.json dashboard/package-lock.json* ./
+RUN npm ci
+COPY dashboard ./
+RUN npm run build
+
 FROM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /app
 
@@ -6,6 +14,7 @@ COPY gradlew build.gradle.kts settings.gradle.kts ./
 RUN ./gradlew dependencies --no-daemon
 
 COPY src src
+COPY --from=dashboard-build /dashboard/dist src/main/resources/static/admin
 RUN ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:25-jre-alpine

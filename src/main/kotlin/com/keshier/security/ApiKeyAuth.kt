@@ -1,10 +1,12 @@
 package com.keshier.security
 
+import com.keshier.admin.auth.AdminAuthService
 import com.keshier.common.ForbiddenException
 import com.keshier.common.KeshierProperties
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.MediaType
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.security.authentication.AbstractAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
@@ -35,14 +37,17 @@ class ApiKeyAuthenticationToken(
     override fun getPrincipal(): AuthenticatedClient = client
 }
 
-class AdminAuthenticationToken :
-    AbstractAuthenticationToken(listOf(SimpleGrantedAuthority("ROLE_ADMIN"))) {
+class AdminAuthenticationToken(
+    val email: String = "admin",
+    val role: String = "SUPERADMIN",
+    val authMethod: String = "api_key",
+) : AbstractAuthenticationToken(listOf(SimpleGrantedAuthority("ROLE_ADMIN"))) {
     init {
         isAuthenticated = true
     }
 
     override fun getCredentials(): Any = ""
-    override fun getPrincipal(): String = "admin"
+    override fun getPrincipal(): String = email
 }
 
 object ApiKeyHasher {
@@ -82,8 +87,11 @@ class ApiClientRepository(private val jdbc: JdbcClient) {
 @Component
 class ApiKeyAuthFilter(
     private val apiClientRepository: ApiClientRepository,
+    private val adminAuthService: AdminAuthService,
     private val props: KeshierProperties,
 ) : OncePerRequestFilter() {
+
+    private val mutatingMethods = setOf("POST", "PUT", "PATCH", "DELETE")
 
     private val resolvedAdminKey: String? by lazy {
         val raw = props.adminApiKey?.trim()?.takeIf { it.isNotEmpty() } ?: return@lazy null
@@ -105,13 +113,45 @@ class ApiKeyAuthFilter(
             if (rawKey.isNotEmpty()) {
                 val expectedAdmin = resolvedAdminKey
                 if (expectedAdmin != null && constantTimeEquals(rawKey, expectedAdmin)) {
-                    SecurityContextHolder.getContext().authentication = AdminAuthenticationToken()
+                    SecurityContextHolder.getContext().authentication = AdminAuthenticationToken(
+                        email = "api-key-admin",
+                        role = "SUPERADMIN",
+                        authMethod = "api_key",
+                    )
                 } else {
                     val hash = ApiKeyHasher.sha256Hex(rawKey)
                     val client = apiClientRepository.findActiveByKeyHash(hash)
                     if (client != null) {
                         SecurityContextHolder.getContext().authentication = ApiKeyAuthenticationToken(client)
                     }
+                }
+            }
+        } else if (request.requestURI.startsWith("/v1/admin/")) {
+            val sessionCookie = request.cookies
+                ?.firstOrNull { it.name == AdminAuthService.SESSION_COOKIE_NAME }
+                ?.value
+            if (!sessionCookie.isNullOrBlank()) {
+                val admin = adminAuthService.authenticateSession(sessionCookie)
+                if (admin != null) {
+                    val isMutation = request.method.uppercase() in mutatingMethods
+                    val isLoginOrLogout = request.requestURI == "/v1/admin/auth/login" ||
+                        request.requestURI == "/v1/admin/auth/logout"
+                    if (isMutation && !isLoginOrLogout) {
+                        val csrfHeader = request.getHeader(AdminAuthService.CSRF_HEADER_NAME)
+                        if (csrfHeader != AdminAuthService.CSRF_HEADER_VALUE) {
+                            response.status = HttpServletResponse.SC_FORBIDDEN
+                            response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
+                            response.writer.write(
+                                """{"type":"urn:keshier:error:csrf_header_required","title":"Forbidden","status":403,"detail":"Missing or invalid X-Requested-With header for cookie-authenticated request","code":"csrf_header_required"}"""
+                            )
+                            return
+                        }
+                    }
+                    SecurityContextHolder.getContext().authentication = AdminAuthenticationToken(
+                        email = admin.email,
+                        role = admin.role,
+                        authMethod = "session",
+                    )
                 }
             }
         }

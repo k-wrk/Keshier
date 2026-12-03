@@ -12,7 +12,7 @@ From the repository root:
 docker build -t keshier:latest .
 ```
 
-The multi-stage build compiles the Spring Boot fat JAR in a JDK 25 stage and copies only `app.jar` into a minimal JRE 25 Alpine runtime image.
+The multi-stage build compiles the built-in Vue 3 Admin Dashboard in a Node 22 stage, embeds it into the Spring Boot fat JAR in a JDK 25 stage, and copies only `app.jar` into a minimal JRE 25 Alpine runtime image (no Node.js in production).
 
 ---
 
@@ -86,10 +86,13 @@ services:
       KESHIER_SECRETS_PREFIX: KESHIER_SECRET_
       KESHIER_WORKER_ENABLED: "true"
       KESHIER_RECONCILE_CRON: "0 0 4 * * *"
+      # Admin Dashboard (/admin/) deploy JSON with Superadmin credentials
+      KESHIER_DEPLOY_CONFIG: /run/secrets/keshier-deploy.json
       # Option A: read secrets from mounted files (recommended)
       KESHIER_SECRET_STRIPE_MAIN_API_KEY: file:/run/secrets/stripe_main_api_key
       KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET: file:/run/secrets/stripe_main_webhook_secret
     volumes:
+      - ./secrets/keshier-deploy.json:/run/secrets/keshier-deploy.json:ro
       - ./secrets/stripe_main_api_key:/run/secrets/stripe_main_api_key:ro
       - ./secrets/stripe_main_webhook_secret:/run/secrets/stripe_main_webhook_secret:ro
     healthcheck:
@@ -155,9 +158,13 @@ docker compose -f docker-compose.prod.yml up -d --build
     docker logs -f keshier
     ```
 
-    Confirm Flyway applied `V1__init.sql` cleanly with no errors.
+    Confirm Flyway applied all migrations (`V1`–`V3`) cleanly with no errors.
 
-3. **Verify Prometheus metrics** (keep `/actuator/prometheus` restricted to your internal network if exposed via reverse proxy):
+3. **Access the Admin Dashboard** (if `KESHIER_DEPLOY_CONFIG` or `KESHIER_SUPERADMIN_PASSWORD` is configured):
+
+    Open `https://billing.yourdomain.com/admin/` and sign in with your Superadmin credentials. See the [Admin Dashboard Guide](admin-dashboard.md) for full details.
+
+4. **Verify Prometheus metrics** (keep `/actuator/prometheus` restricted to your internal network if exposed via reverse proxy):
 
     ```bash
     curl -s http://127.0.0.1:8080/actuator/prometheus | head -n 20

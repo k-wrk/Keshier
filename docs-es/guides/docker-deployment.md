@@ -12,7 +12,7 @@ Desde la raíz del repositorio:
 docker build -t keshier:latest .
 ```
 
-La compilación multietapa genera el fat JAR de Spring Boot en una etapa JDK 25 y copia únicamente `app.jar` en una imagen mínima de ejecución JRE 25 Alpine.
+La compilación multietapa compila el Panel de Administración Vue 3 en una etapa Node 22, lo integra en el fat JAR de Spring Boot en una etapa JDK 25 y copia únicamente `app.jar` en una imagen mínima de ejecución JRE 25 Alpine (sin Node.js en producción).
 
 ---
 
@@ -86,10 +86,13 @@ services:
       KESHIER_SECRETS_PREFIX: KESHIER_SECRET_
       KESHIER_WORKER_ENABLED: "true"
       KESHIER_RECONCILE_CRON: "0 0 4 * * *"
+      # JSON de despliegue del Panel de Administración (/admin/) con credenciales de Superadmin
+      KESHIER_DEPLOY_CONFIG: /run/secrets/keshier-deploy.json
       # Option A: read secrets from mounted files (recommended)
       KESHIER_SECRET_STRIPE_MAIN_API_KEY: file:/run/secrets/stripe_main_api_key
       KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET: file:/run/secrets/stripe_main_webhook_secret
     volumes:
+      - ./secrets/keshier-deploy.json:/run/secrets/keshier-deploy.json:ro
       - ./secrets/stripe_main_api_key:/run/secrets/stripe_main_api_key:ro
       - ./secrets/stripe_main_webhook_secret:/run/secrets/stripe_main_webhook_secret:ro
     healthcheck:
@@ -155,9 +158,13 @@ docker compose -f docker-compose.prod.yml up -d --build
     docker logs -f keshier
     ```
 
-    Confirma que Flyway aplicó `V1__init.sql` limpiamente sin errores.
+    Confirma que Flyway aplicó todas las migraciones (`V1`–`V3`) limpiamente sin errores.
 
-3. **Verifica las métricas de Prometheus** (mantén `/actuator/prometheus` restringido a tu red interna si lo expones detrás de un proxy inverso):
+3. **Accede al Panel de Administración** (si `KESHIER_DEPLOY_CONFIG` o `KESHIER_SUPERADMIN_PASSWORD` están configurados):
+
+    Abre `https://billing.yourdomain.com/admin/` e inicia sesión con tus credenciales de Superadmin. Consulta la [Guía del Panel de Administración](admin-dashboard.md) para más detalles.
+
+4. **Verifica las métricas de Prometheus** (mantén `/actuator/prometheus` restringido a tu red interna si lo expones detrás de un proxy inverso):
 
     ```bash
     curl -s http://127.0.0.1:8080/actuator/prometheus | head -n 20

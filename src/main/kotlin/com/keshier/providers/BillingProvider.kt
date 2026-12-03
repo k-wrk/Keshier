@@ -130,4 +130,6 @@ class ProviderRegistry(providers: List<BillingProvider>) {
     fun get(providerKey: String): BillingProvider =
         byKey[providerKey.lowercase()]
             ?: throw BadRequestException("unsupported_provider", "Unsupported billing provider: $providerKey")
+
+    fun listAll(): List<BillingProvider> = byKey.values.sortedBy { it.key }
 }

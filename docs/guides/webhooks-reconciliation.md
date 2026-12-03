@@ -22,7 +22,7 @@ Keshier processes payment provider webhooks through a **PostgreSQL-backed asynch
 
 ```text
 received ──▶ processed
-         ──▶ failed    (after max_attempts; re-eligible if reset to received)
+         ──▶ failed    (after max_attempts; inspect & retry in /admin/webhooks or POST /v1/admin/webhooks/{id}/retry)
          ──▶ ignored   (event type not relevant to billing state)
 ```
 
@@ -40,6 +40,9 @@ Webhooks can occasionally be dropped during network incidents or provider outage
 3. For each active `provider_account`, calls `provider.listSubscriptions(account, since)`.
 4. Applies any detected differences using the same idempotent `SubscriptionSyncService` snapshot pipeline.
 5. Flags local active subscriptions that the provider no longer recognizes (logs/alerts without silently deleting rows).
+
+!!! tip "On-Demand Reconciliation & Webhook Retries"
+    You can trigger reconciliation at any time from the **[Admin Dashboard](admin-dashboard.md)** (**Overview → Run Reconcile**) or via `POST /v1/admin/reconcile`. Failed or ignored webhook events can also be inspected (payload + `lastError`) and requeued via **Webhooks → Retry** or `POST /v1/admin/webhooks/{id}/retry`.
 
 ---
 

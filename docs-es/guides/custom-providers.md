@@ -91,7 +91,7 @@ Tu implementación de `verifyAndParse` debe:
 1. **Crea un paquete de proveedor** en `src/main/kotlin/com/keshier/providers/<name>/` y registra un `@Component` de Spring que implemente `BillingProvider`. `ProviderRegistry` lo descubre automáticamente mediante `key`.
 2. **Resuelve secretos mediante `SecretResolver`** (nunca codifiques claves directamente ni leas `System.getenv` directamente).
 3. **Mapea estados y eventos** limpiamente a `SubscriptionStatus` y `EventKind`.
-4. **Actualiza la restricción `CHECK` de la base de datos** en una nueva migración de Flyway (`V2__add_<provider>.sql`) para permitir el nuevo valor de `provider` en `provider_account.provider`.
+4. **Actualiza la restricción `CHECK` de la base de datos** en una nueva migración de Flyway (p. ej., `V4__add_<provider>.sql`, usando la siguiente versión secuencial) para permitir el nuevo valor de `provider` en `provider_account.provider`.
 5. **Escribe pruebas con WireMock** siguiendo `StripeProviderWireMockTest` cubriendo verificación de firmas, creación de checkout, obtención de instantáneas y mapeo de estados.
 6. **Configura las filas de `provider_account` y `plan_price`** para tu nueva cuenta de proveedor y registra `/webhooks/<provider>/<account>` en el panel del proveedor.
 

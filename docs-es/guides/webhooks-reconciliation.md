@@ -22,8 +22,8 @@ Keshier procesa los webhooks de los proveedores de pago mediante un **pipeline a
 
 ```text
 received ──▶ processed
-         ──▶ failed    (after max_attempts; re-eligible if reset to received)
-         ──▶ ignored   (event type not relevant to billing state)
+         ──▶ failed    (tras max_attempts; inspecciona y reintenta en /admin/webhooks o POST /v1/admin/webhooks/{id}/retry)
+         ──▶ ignored   (tipo de evento irrelevante para el estado de facturación)
 ```
 
 !!! note "Por qué no existe un estado `processing`"
@@ -40,6 +40,9 @@ Los webhooks pueden perderse ocasionalmente durante incidentes de red o caídas 
 3. Para cada `provider_account` activa, llama a `provider.listSubscriptions(account, since)`.
 4. Aplica cualquier diferencia detectada usando el mismo pipeline idempotente de instantáneas `SubscriptionSyncService`.
 5. Marca las suscripciones activas locales que el proveedor ya no reconoce (registra logs/alertas sin eliminar filas silenciosamente).
+
+!!! tip "Reconciliación bajo demanda y reintento de webhooks"
+    Puedes lanzar una reconciliación en cualquier momento desde el **[Panel de Administración](admin-dashboard.md)** (**Overview → Run Reconcile**) o mediante `POST /v1/admin/reconcile`. Los webhooks en estado `failed` o `ignored` también se pueden inspeccionar (payload + `lastError`) y volver a encolar con **Webhooks → Retry** o `POST /v1/admin/webhooks/{id}/retry`.
 
 ---
 

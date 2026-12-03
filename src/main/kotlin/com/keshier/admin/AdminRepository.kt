@@ -158,6 +158,66 @@ class AdminRepository(
             .param("productId", productId)
             .update() > 0
 
+    fun findPlanByProductAndKey(productId: UUID, planKey: String): Plan? =
+        jdbc.sql(
+            """
+            SELECT id, product_id, key, name, segment, billing_model, group_key,
+                   features::text AS features_json, past_due_grace_days, active
+            FROM plan
+            WHERE product_id = :productId AND key = :planKey
+            """.trimIndent()
+        )
+            .param("productId", productId)
+            .param("planKey", planKey)
+            .query { rs, _ -> mapPlan(rs) }
+            .optional()
+            .orElse(null)
+
+    fun listPlansByProduct(productId: UUID, includeInactive: Boolean): List<Plan> =
+        jdbc.sql(
+            """
+            SELECT id, product_id, key, name, segment, billing_model, group_key,
+                   features::text AS features_json, past_due_grace_days, active
+            FROM plan
+            WHERE product_id = :productId
+              AND (:includeInactive = true OR active = true)
+            ORDER BY key
+            """.trimIndent()
+        )
+            .param("productId", productId)
+            .param("includeInactive", includeInactive)
+            .query { rs, _ -> mapPlan(rs) }
+            .list()
+
+    fun listPlanPrices(planId: UUID): List<PlanPrice> =
+        jdbc.sql(
+            """
+            SELECT pp.id, pp.plan_id, pp.provider_account_id, pa.provider,
+                   pp.provider_price_id, pp.currency, pp.interval, pp.interval_count,
+                   pp.amount_minor, pp.active
+            FROM plan_price pp
+            JOIN provider_account pa ON pa.id = pp.provider_account_id
+            WHERE pp.plan_id = :planId
+            ORDER BY pp.active DESC, pp.currency, pp.interval, pp.amount_minor
+            """.trimIndent()
+        )
+            .param("planId", planId)
+            .query { rs, _ ->
+                PlanPrice(
+                    id = rs.getObject("id", UUID::class.java),
+                    planId = rs.getObject("plan_id", UUID::class.java),
+                    providerAccountId = rs.getObject("provider_account_id", UUID::class.java),
+                    provider = rs.getString("provider"),
+                    providerPriceId = rs.getString("provider_price_id"),
+                    currency = rs.getString("currency"),
+                    interval = BillingInterval.fromDb(rs.getString("interval")),
+                    intervalCount = rs.getInt("interval_count"),
+                    amountMinor = rs.getLong("amount_minor"),
+                    active = rs.getBoolean("active"),
+                )
+            }
+            .list()
+
     fun createPlan(
         productId: UUID,
         key: String,

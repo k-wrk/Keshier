@@ -7,11 +7,20 @@ data class KeshierProperties(
     val publicBaseUrl: String = "http://localhost:8080",
     val secretsPrefix: String = "KESHIER_SECRET_",
     val adminApiKey: String? = null,
+    val deployConfig: String? = null,
+    val dashboard: DashboardProperties = DashboardProperties(),
     val worker: WorkerProperties = WorkerProperties(),
     val reconcile: ReconcileProperties = ReconcileProperties(),
     val retention: RetentionProperties = RetentionProperties(),
     val idempotency: IdempotencyProperties = IdempotencyProperties(),
 ) {
+    data class DashboardProperties(
+        val enabled: Boolean? = null,
+        val sessionTtlMinutes: Long = 480,
+        val superadminEmail: String? = null,
+        val superadminPassword: String? = null,
+    )
+
     data class WorkerProperties(
         val enabled: Boolean = true,
         val pollDelayMs: Long = 2000,

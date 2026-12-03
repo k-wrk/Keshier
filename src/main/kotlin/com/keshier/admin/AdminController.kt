@@ -7,6 +7,7 @@ import com.keshier.catalog.PlanFeatures
 import com.keshier.catalog.Segment
 import com.keshier.common.BadRequestException
 import com.keshier.common.NotFoundException
+import com.keshier.providers.ProviderRegistry
 import com.keshier.security.ApiKeyHasher
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Min
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.security.SecureRandom
@@ -47,6 +49,13 @@ data class ProviderAccountResponse(
     val secretRef: String,
     val active: Boolean,
 )
+
+data class SupportedProviderResponse(
+    val key: String,
+    val capabilities: List<String>,
+)
+
+data class SupportedProvidersResponse(val providers: List<SupportedProviderResponse>)
 
 data class ProviderAccountsResponse(val providerAccounts: List<ProviderAccountResponse>)
 
@@ -155,14 +164,28 @@ data class AdminPlanPriceResponse(
     val active: Boolean,
 )
 
+data class AdminPlanPricesResponse(val prices: List<AdminPlanPriceResponse>)
+
 @RestController
 @RequestMapping("/v1/admin")
 class AdminController(
     private val adminRepository: AdminRepository,
     private val catalogRepository: CatalogRepository,
+    private val providerRegistry: ProviderRegistry,
 ) {
     private val secureRandom = SecureRandom()
     private val allowedProviders = setOf("stripe", "paypal", "pagseguro")
+
+    @GetMapping("/providers")
+    fun listSupportedProviders(): SupportedProvidersResponse =
+        SupportedProvidersResponse(
+            providers = providerRegistry.listAll().map {
+                SupportedProviderResponse(
+                    key = it.key,
+                    capabilities = it.capabilities.map { cap -> cap.name }.sorted(),
+                )
+            }
+        )
 
     @PostMapping("/provider-accounts")
     @ResponseStatus(HttpStatus.CREATED)
@@ -328,10 +351,13 @@ class AdminController(
     }
 
     @GetMapping("/products/{productKey}/plans")
-    fun listPlans(@PathVariable productKey: String): AdminPlansResponse {
+    fun listPlans(
+        @PathVariable productKey: String,
+        @RequestParam(defaultValue = "false") includeInactive: Boolean,
+    ): AdminPlansResponse {
         val product = requireProduct(productKey)
         return AdminPlansResponse(
-            plans = catalogRepository.findActivePlansByProduct(product.id).map {
+            plans = adminRepository.listPlansByProduct(product.id, includeInactive).map {
                 AdminPlanResponse(
                     id = it.id,
                     productKey = product.key,
@@ -342,6 +368,32 @@ class AdminController(
                     groupKey = it.groupKey,
                     features = it.features,
                     pastDueGraceDays = it.pastDueGraceDays,
+                    active = it.active,
+                )
+            }
+        )
+    }
+
+    @GetMapping("/products/{productKey}/plans/{planKey}/prices")
+    fun listPlanPrices(
+        @PathVariable productKey: String,
+        @PathVariable planKey: String,
+    ): AdminPlanPricesResponse {
+        val product = requireProduct(productKey)
+        val plan = adminRepository.findPlanByProductAndKey(product.id, planKey)
+            ?: throw NotFoundException("plan_not_found", "Plan not found: $planKey")
+        return AdminPlanPricesResponse(
+            prices = adminRepository.listPlanPrices(plan.id).map {
+                AdminPlanPriceResponse(
+                    id = it.id,
+                    planKey = plan.key,
+                    provider = it.provider,
+                    providerAccountId = it.providerAccountId,
+                    providerPriceId = it.providerPriceId,
+                    currency = it.currency,
+                    interval = it.interval.dbValue,
+                    intervalCount = it.intervalCount,
+                    amountMinor = it.amountMinor,
                     active = it.active,
                 )
             }
@@ -472,7 +524,7 @@ class AdminController(
         @Valid @RequestBody request: UpdatePlanPriceRequest,
     ): AdminPlanPriceResponse {
         val product = requireProduct(productKey)
-        val plan = catalogRepository.findPlanByProductAndKey(product.id, planKey)
+        val plan = adminRepository.findPlanByProductAndKey(product.id, planKey)
             ?: throw NotFoundException("plan_not_found", "Plan not found: $planKey")
         val updated = adminRepository.updatePlanPrice(
             planId = plan.id,

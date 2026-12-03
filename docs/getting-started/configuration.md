@@ -13,7 +13,12 @@ Keshier follows the twelve-factor methodology: **all runtime configuration is su
 | `KESHIER_DB_USER` | `keshier` | PostgreSQL username. |
 | `KESHIER_DB_PASSWORD` | `keshier_local_password` | PostgreSQL password. |
 | `KESHIER_SECRETS_PREFIX` | `KESHIER_SECRET_` | Prefix used by `EnvSecretResolver` to look up provider secrets. |
-| `KESHIER_ADMIN_API_KEY` | *(empty — disabled)* | Master Bearer key for `/v1/admin/**` (supports `file:/path` for mounted secrets). Leave empty to disable admin endpoints. |
+| `KESHIER_ADMIN_API_KEY` | *(empty — disabled)* | Master Bearer key for `/v1/admin/**` (supports `file:/path` for mounted secrets). Leave empty to disable Bearer admin access. |
+| `KESHIER_DEPLOY_CONFIG` | *(empty)* | Path to `keshier-deploy.json` configuring the `/admin/` dashboard and Superadmin credentials (supports `file:/path`). See [Admin Dashboard](../guides/admin-dashboard.md). |
+| `KESHIER_DASHBOARD_ENABLED` | *(auto)* | Enables or disables login on `/admin/`. Defaults to `true` when Superadmin credentials are provided. |
+| `KESHIER_DASHBOARD_SESSION_TTL_MINUTES` | `480` | Dashboard session cookie lifetime in minutes (8 hours by default; range `5` to `43200`). |
+| `KESHIER_SUPERADMIN_EMAIL` | *(empty)* | Fallback Superadmin email when not using `keshier-deploy.json`. |
+| `KESHIER_SUPERADMIN_PASSWORD` | *(empty)* | Fallback Superadmin password (plaintext, BCrypt hash, or `file:/path`) when not using `keshier-deploy.json`. |
 | `KESHIER_PUBLIC_BASE_URL` | `http://localhost:8080` | Public base URL of the Keshier service (e.g., `https://billing.example.com`). |
 | `KESHIER_WORKER_ENABLED` | `true` | Enables or disables the background webhook processing worker. |
 | `KESHIER_RECONCILE_CRON` | `0 0 4 * * *` | Spring cron expression for the scheduled reconciliation job (default: 04:00 daily). |

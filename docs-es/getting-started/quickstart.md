@@ -77,7 +77,10 @@ curl http://localhost:8080/actuator/health
 
 ## 4. Crea un producto, API Key y plan de ejemplo
 
-Con `KESHIER_ADMIN_API_KEY` configurado en `.env` (por defecto `ksh_admin_local_dev_key`), inicializa tu primer producto, API Key, cuenta de proveedor, plan y precio mediante la Admin API:
+!!! tip "Usa el Panel de Administración integrado (`/admin/`)"
+    Puedes completar toda esta configuración de forma visual copiando `keshier-deploy.example.json` a `keshier-deploy.json`, iniciando Keshier con `KESHIER_DEPLOY_CONFIG=./keshier-deploy.json ./gradlew bootRun` y abriendo **`http://localhost:8080/admin/`** (consulta la [Guía del Panel de Administración](../guides/admin-dashboard.md)).
+
+O inicialízalo mediante la Admin API con `KESHIER_ADMIN_API_KEY` (por defecto `ksh_admin_local_dev_key`):
 
 ```bash
 export ADMIN_KEY="ksh_admin_local_dev_key"
@@ -193,5 +196,6 @@ Keshier incluye pruebas unitarias, pruebas de proveedores con WireMock y pruebas
 
 ## Próximos pasos
 
+- Gestiona productos, planes, claves de API, webhooks y reconciliación visualmente en la [Guía del Panel de Administración](../guides/admin-dashboard.md).
 - Aprende cómo integrar el checkout alojado y gestionar `successUrl` en la [Guía de integración de Checkout](../guides/checkout-flow.md).
 - Conecta los webhooks de Stripe en local con la [Guía de configuración de Stripe](../guides/stripe.md).
