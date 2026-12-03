@@ -339,4 +339,23 @@ class AdminDashboardIntegrationTest {
             status { isUnauthorized() }
         }
     }
+
+    @Test
+    fun `root redirects browsers to admin dashboard and returns json for api clients`() {
+        mockMvc.get("/") {
+            header("Accept", "text/html,application/xhtml+xml")
+        }.andExpect {
+            status { is3xxRedirection() }
+            redirectedUrl("/admin/")
+        }
+
+        mockMvc.get("/") {
+            header("Accept", MediaType.APPLICATION_JSON_VALUE)
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.service") { value("keshier") }
+            jsonPath("$.status") { value("ok") }
+            jsonPath("$.dashboard") { value("/admin/") }
+        }
+    }
 }
