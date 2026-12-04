@@ -22,33 +22,41 @@ En el **Panel de Stripe** (usa el **Modo de prueba** para `local`/`staging` y el
 
 1. Ve a **Product catalog → Add product**.
 2. Crea tu producto y añade uno o más precios **recurrentes** (por ejemplo, *Pro Monthly — USD \$19.90* y *Pro Yearly — USD \$199.00*).
-3. Copia cada **Price ID** generado (`price_...`) — los mapearás en la tabla `plan_price` de Keshier.
+3. Abre tu producto en **Product catalog**, baja hasta **Pricing** y copia el **API ID** (`price_...`) de cada precio recurrente.
+
+!!! note "Solo necesitas `price_...` — nunca `prod_...`"
+    Keshier nunca utiliza el Product ID de Stripe (`prod_...`). El único ID del catálogo de Stripe que pegarás en Keshier es el **Price ID** (`price_...`), en el Paso 3.
 
 ### 1.2 Obtén tu clave secreta de API de Stripe
 
-1. Ve a **Developers → API keys**.
-2. Copia la **Secret key** (`sk_test_...` para pruebas o `sk_live_...` para producción).
+1. Asegúrate de tener activo **Test mode / Sandbox** para pruebas (o **Live mode** para producción).
+2. Ve a **Developers → API keys**.
+3. **No** necesitas crear una clave nueva: copia directamente la **Secret key** predeterminada (`Full access`) en la primera fila (`sk_test_...` para pruebas o `sk_live_...` para producción).
 
-### 1.3 Crea el endpoint de webhook
+### 1.3 Crea el destino de webhook
 
-1. Ve a **Developers → Webhooks → Add endpoint**.
-2. Configura la **Endpoint URL** como:
+1. Ve a **Developers → Webhooks → Add destination** (o **Add endpoint**).
+2. En **Select events**:
+   - **Event destination scope:** mantén **`Your account`**.
+   - **Payload style:** selecciona **`Snapshot`** *(obligatorio — **no** elijas `Thin`, ya que Keshier procesa el payload completo v1)*.
+   - Selecciona estos **6 eventos**:
+     - `checkout.session.completed`
+     - `customer.subscription.created`
+     - `customer.subscription.updated`
+     - `customer.subscription.deleted`
+     - `invoice.paid`
+     - `invoice.payment_failed`
+   - Pulsa **Continue**.
+3. En **Choose destination type**, selecciona **`Webhook endpoint`** → **Continue**.
+4. En **Configure your destination**, configura la **Endpoint URL** como:
 
     ```text
     https://billing.yourdomain.com/webhooks/stripe/main
     ```
 
-    *(El formato de la ruta es `/webhooks/{provider}/{account}`, que corresponde a `provider_account.provider` y `provider_account.key`.)*
+    *(Formato de ruta: `/webhooks/{provider}/{accountKey}`. Consejo: usa `/webhooks/stripe/test` con Account Key `test` en modo prueba para que conviva sin conflictos con `/webhooks/stripe/main` en producción.)*
 
-3. Selecciona estos **6 eventos**:
-   - `checkout.session.completed`
-   - `customer.subscription.created`
-   - `customer.subscription.updated`
-   - `customer.subscription.deleted`
-   - `invoice.paid`
-   - `invoice.payment_failed`
-
-4. Haz clic en **Add endpoint** y copia el **Signing secret** (`whsec_...`).
+5. Pulsa **Create destination**, luego haz clic en **Reveal** en **Signing secret** y copia el valor **`whsec_...`**.
 
 !!! tip "Habilita Smart Retries y correos de pagos fallidos"
     En **Settings → Billing → Subscriptions and emails**, habilita **Smart Retries** y los correos a clientes por pagos fallidos. Como Keshier no construye un portal de facturación propio, los enlaces de factura y pago alojados de Stripe permiten a los clientes actualizar tarjetas caducadas sin esfuerzo.
@@ -57,9 +65,14 @@ En el **Panel de Stripe** (usa el **Modo de prueba** para `local`/`staging` y el
 
 ## Paso 2: Configura los secretos de Stripe y de administración en Keshier
 
-Keshier resuelve los secretos de proveedores usando `provider_account.secret_ref` (p. ej., `STRIPE_MAIN`) mediante `EnvSecretResolver`, y protege `/v1/admin/**` con `KESHIER_ADMIN_API_KEY`.
+Por seguridad, **los secretos de Stripe nunca se guardan en PostgreSQL ni se introducen en el Panel de Administración**. En su lugar, eliges un nombre lógico de **`Secret Ref`** (p. ej., `STRIPE_TEST` o `STRIPE_MAIN`) al registrar la cuenta en el Dashboard, y Keshier resuelve las claves reales en tiempo de ejecución desde variables de entorno (o archivos `file:`) con esta regla exacta:
 
-Configura las variables necesarias en tu `.env`, entorno de contenedor o gestor de secretos:
+```text
+KESHIER_SECRET_ + <SECRET_REF> + _API_KEY
+KESHIER_SECRET_ + <SECRET_REF> + _WEBHOOK_SECRET
+```
+
+Configura las variables necesarias en tu `.env`, entorno de contenedor, `keshier.json` (Konvey) o gestor de secretos:
 
 === "Variables de entorno"
 
@@ -68,6 +81,15 @@ Configura las variables necesarias en tu `.env`, entorno de contenedor o gestor 
     KESHIER_SECRETS_PREFIX=KESHIER_SECRET_
     KESHIER_SECRET_STRIPE_MAIN_API_KEY=sk_test_...
     KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET=whsec_...
+    ```
+
+=== "Konvey (`keshier.json`)"
+
+    ```json
+    "secrets": {
+      "KESHIER_SECRET_STRIPE_TEST_API_KEY": "sk_test_...",
+      "KESHIER_SECRET_STRIPE_TEST_WEBHOOK_SECRET": "whsec_..."
+    }
     ```
 
 === "Archivos de secretos de Docker / Kubernetes"
@@ -80,7 +102,7 @@ Configura las variables necesarias en tu `.env`, entorno de contenedor o gestor 
     ```
 
 !!! warning "Nunca mezcles claves de prueba y producción"
-    Mantén `sk_test_...` estrictamente en `local`/`staging` y `sk_live_...` estrictamente en `production`.
+    Mantén `sk_test_...` estrictamente en cuentas de prueba (`STRIPE_TEST` / `local`/`staging`) y `sk_live_...` estrictamente en producción (`STRIPE_MAIN`).
 
 ---
 
@@ -90,31 +112,39 @@ Puedes registrar tu cuenta de Stripe, producto, API key, plan y el ID `price_...
 
 === "Panel de Administración (/admin/)"
 
-    Abre `http://localhost:8080/admin/` (o `https://billing.yourdomain.com/admin/`) e inicia sesión con las credenciales de Superadmin de `keshier-deploy.json`:
+    Abre `http://localhost:8080/admin/` (o `https://billing.yourdomain.com/admin/`) e inicia sesión con las credenciales de Superadmin:
 
     1. **Registra la cuenta del proveedor Stripe:**
        - Ve a **Provider Accounts → New Provider Account**.
-       - Configura **Provider** como `stripe`, **Account Key** como `main`, **Display Name** como `Stripe Main`, **Secret Ref** como `STRIPE_MAIN` y **Country** como `US` (o tu país), y pulsa **Save**.
+       - Configura **Provider** como `stripe`, **Account Key** como `main` (o `test` para pruebas — debe coincidir con `/webhooks/stripe/<accountKey>`), **Display Name** como `Stripe Main`, **Secret Ref** como `STRIPE_MAIN` (o `STRIPE_TEST` — debe coincidir con `KESHIER_SECRET_<SECRET_REF>_*`) y **Country** como `US` (o tu país), y pulsa **Save**.
     2. **Crea tu producto:**
        - Ve a **Products & Plans → New Product**.
        - Introduce **Product Key** `acme-app` y **Display Name** `Acme App`, y pulsa **Create Product**.
+       - **Importante:** **Product Key** es el slug de **tu aplicación** (solo minúsculas, números, `-` o `_` — **no** pegues el `prod_...` de Stripe aquí).
     3. **Genera una API Key para el producto:**
        - Pulsa **Manage catalog** en la tarjeta de `Acme App` y cambia a la pestaña **API Clients**.
        - Pulsa **Issue API Key**, introduce un nombre (p. ej., `Acme Backend`) y pulsa **Generate Key**.
        - Copia la clave `ksh_...` del modal (se muestra **una sola vez**) y guárdala en el gestor de secretos de tu producto.
     4. **Crea el plan y sus entitlements:**
        - Vuelve a la pestaña **Plans & Prices** y pulsa **New Plan**.
-       - Rellena **Plan Key** `pro`, **Plan Name** `Pro Plan`, **Segment** `B2C`, **Billing Model** `flat`, **Past Due Grace Days** `7` y configura **Features (JSON)**:
-         ```json
-         {
-           "flags": { "export_hd": true },
-           "limits": { "extra_projects": { "value": 10, "merge": "sum" } }
-         }
-         ```
+       - Rellena los campos del plan:
+         - **Plan Key:** slug en minúsculas (p. ej., `pro`)
+         - **Plan Name:** nombre visible (p. ej., `Pro Plan`)
+         - **Segment:** `B2C` (usuarios individuales) o `B2B` (organizaciones/equipos)
+         - **Billing Model:** `flat` (precio fijo recurrente) o `per_seat` (por asiento)
+         - **Group Key:** déjalo vacío salvo que quieras agrupar planes mutuamente excluyentes para upgrades/downgrades
+         - **Past Due Grace Days:** días manteniendo acceso si falla el cobro de renovación mientras Stripe reintenta (p. ej., `3` o `7`; `0` revoca de inmediato)
+         - **Entitlements / Features (JSON):**
+           ```json
+           {
+             "flags": { "export_hd": true },
+             "limits": { "extra_projects": { "value": 10, "merge": "sum" } }
+           }
+           ```
        - Pulsa **Save Plan**.
     5. **Vincula tu Price ID de Stripe:**
        - En la tarjeta de `Pro Plan`, pulsa **Add Price**.
-       - Selecciona `Stripe Main (stripe/main)`, pega tu **Provider Price ID** real de Stripe (`price_...`), define **Currency** `USD`, **Interval** `month`, **Count** `1` y **Amount (minor units)** `1990` (para USD \$19.90), y pulsa **Add Price**.
+       - Selecciona `Stripe Main (stripe/main)`, pega tu **Provider Price ID** real de Stripe (`price_...` copiado en **Product catalog → Pricing**), define **Currency** `USD`, **Interval** `month`, **Count** `1` y **Amount (minor units)** `1990` (para USD \$19.90), y pulsa **Add Price**.
 
 === "Admin API (cURL)"
 
