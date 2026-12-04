@@ -134,7 +134,7 @@ Você pode cadastrar sua conta do Stripe, produto, API key, plano e o `price_...
          - **Billing Model:** `flat` (preço fixo recorrente) ou `per_seat` (cobrança por assento)
          - **Group Key:** deixe em branco, salvo se quiser agrupar planos mutuamente exclusivos para upgrade/downgrade
          - **Past Due Grace Days:** dias de carência mantendo acesso se o pagamento da renovação falhar enquanto o Stripe tenta cobrar novamente (ex.: `3` ou `7`; `0` corta na hora)
-         - **Entitlements / Features (JSON):**
+         - **Entitlements / Features (JSON):** permissões liberadas pelo plano — `flags` são recursos liga/desliga (`true`/`false`) e `limits` são cotas numéricas com regra `merge` (`sum`, `max` ou `min`) caso o cliente tenha múltiplos planos (veja [Assinaturas e Permissões](../concepts/subscriptions-entitlements.md)):
            ```json
            {
              "flags": { "export_hd": true },

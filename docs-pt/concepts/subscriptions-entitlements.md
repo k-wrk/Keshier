@@ -31,6 +31,36 @@ Dentro de um produto, um cliente pode manter **múltiplas assinaturas independen
 
 ---
 
+## Definindo `features` do Plano (JSON de Entitlements)
+
+Em vez de espalhar `if (plano == "pro")` no código do seu app, você declara no JSON `features` o que cada plano libera. Sua aplicação apenas consulta `GET /entitlements` e verifica as permissões agregadas.
+
+```json
+{
+  "flags": {
+    "no_ads": true,
+    "export_hd": true
+  },
+  "limits": {
+    "max_projects": { "value": 10, "merge": "sum" },
+    "max_resolution": { "value": 2160, "merge": "max" }
+  }
+}
+```
+
+- **`flags`** — Recursos booleanos liga/desliga (`true`/`false`) com os nomes que o seu app definir. Se o cliente tiver mais de uma assinatura ativa (ex.: plano base + add-on), a flag fica `true` se **qualquer** plano ativo a conceder.
+- **`limits`** — Cotas numéricas, cada uma com um inteiro `value` e uma regra `merge` que define como o Keshier combina valores quando o cliente possui várias assinaturas ativas no mesmo produto:
+
+| `merge` | Comportamento | Exemplo |
+| :--- | :--- | :--- |
+| `"sum"` | **Soma** os valores | Plano Pro (`10` projetos) + Add-on (`+5` projetos) → **`15`** |
+| `"max"` | Mantém o **maior** valor | Basic (`1080`p) + Pro (`2160`p) → **`2160`** |
+| `"min"` | Mantém o **menor** valor | Menor intervalo/cooldown entre dois planos |
+
+*(Em planos `per_seat`, o Keshier também soma automaticamente `subscription.quantity` em `limits.seats`.)*
+
+---
+
 ## Permissões Agregadas (`GET /entitlements`)
 
 O principal ponto de integração do seu produto é:

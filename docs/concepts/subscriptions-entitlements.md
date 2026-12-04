@@ -31,6 +31,36 @@ Within a product, a customer can hold **multiple independent subscriptions** at 
 
 ---
 
+## Defining Plan `features` (Entitlements JSON)
+
+Instead of hardcoding `if (plan == "pro")` checks inside your app, declare what each plan unlocks in its `features` JSON. Your application simply reads the aggregated result from `GET /entitlements`.
+
+```json
+{
+  "flags": {
+    "no_ads": true,
+    "export_hd": true
+  },
+  "limits": {
+    "max_projects": { "value": 10, "merge": "sum" },
+    "max_resolution": { "value": 2160, "merge": "max" }
+  }
+}
+```
+
+- **`flags`** — Boolean on/off feature switches (`true`/`false`) using any key names your app understands. If a customer holds multiple active subscriptions (e.g., a base plan + an add-on), a flag is `true` if **any** active plan grants it.
+- **`limits`** — Numeric quotas, each with an integer `value` and a `merge` strategy defining how Keshier combines them when a customer has multiple active subscriptions in the same product:
+
+| `merge` | Behavior | Example |
+| :--- | :--- | :--- |
+| `"sum"` | **Adds** values together | Pro plan (`10` projects) + Add-on (`+5` projects) → **`15`** |
+| `"max"` | Keeps the **highest** value | Basic (`1080`p) + Pro (`2160`p) → **`2160`** |
+| `"min"` | Keeps the **lowest** value | Lowest cooldown / rate limit across plans |
+
+*(On `per_seat` plans, Keshier also automatically sums `subscription.quantity` into `limits.seats`.)*
+
+---
+
 ## Aggregated Entitlements (`GET /entitlements`)
 
 Your product's primary integration point is:

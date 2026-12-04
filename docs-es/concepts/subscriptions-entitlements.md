@@ -31,6 +31,36 @@ Dentro de un producto, un cliente puede mantener **múltiples suscripciones inde
 
 ---
 
+## Definir `features` del plan (JSON de Entitlements)
+
+En lugar de escribir `if (plan == "pro")` en el código de tu app, declara en el JSON `features` qué desbloquea cada plan. Tu aplicación solo consulta `GET /entitlements` y lee los permisos agregados.
+
+```json
+{
+  "flags": {
+    "no_ads": true,
+    "export_hd": true
+  },
+  "limits": {
+    "max_projects": { "value": 10, "merge": "sum" },
+    "max_resolution": { "value": 2160, "merge": "max" }
+  }
+}
+```
+
+- **`flags`** — Interruptores booleanos (`true`/`false`) con los nombres que tu aplicación necesite. Si un cliente tiene varias suscripciones activas (p. ej., plan base + add-on), la flag será `true` si **cualquier** plan activo la concede.
+- **`limits`** — Cuotas numéricas, cada una con un entero `value` y una estrategia `merge` que define cómo Keshier combina los valores cuando el cliente tiene varias suscripciones activas en el mismo producto:
+
+| `merge` | Comportamiento | Ejemplo |
+| :--- | :--- | :--- |
+| `"sum"` | **Suma** los valores | Plan Pro (`10` proyectos) + Add-on (`+5` proyectos) → **`15`** |
+| `"max"` | Mantiene el valor **más alto** | Basic (`1080`p) + Pro (`2160`p) → **`2160`** |
+| `"min"` | Mantiene el valor **más bajo** | Menor intervalo/límite entre planes |
+
+*(En planes `per_seat`, Keshier también suma automáticamente `subscription.quantity` en `limits.seats`.)*
+
+---
+
 ## Entitlements agregados (`GET /entitlements`)
 
 El punto de integración principal de tu producto es:

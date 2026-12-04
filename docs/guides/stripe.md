@@ -134,7 +134,7 @@ You can register your Stripe account, product, API key, plan, and Stripe `price_
          - **Billing Model:** `flat` (fixed recurring price) or `per_seat` (quantity-based seats)
          - **Group Key:** leave blank unless grouping mutually exclusive plans for upgrades/downgrades
          - **Past Due Grace Days:** days to keep access active if a renewal payment fails while Stripe retries (e.g., `3` or `7`; `0` revokes immediately)
-         - **Entitlements / Features (JSON):**
+         - **Entitlements / Features (JSON):** permissions unlocked by this plan — `flags` are boolean on/off switches and `limits` are numeric quotas with a `merge` rule (`sum`, `max`, or `min`) when a customer holds multiple plans (see [Subscriptions & Entitlements](../concepts/subscriptions-entitlements.md)):
            ```json
            {
              "flags": { "export_hd": true },
