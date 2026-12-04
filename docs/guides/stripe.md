@@ -262,10 +262,10 @@ You can register your Stripe account, product, API key, plan, and Stripe `price_
 
 Before switching to live traffic:
 
-- [ ] Stripe Dashboard is in **Live mode** with live `price_...` IDs mapped in `plan_price`.
-- [ ] Webhook endpoint points to `https://billing.yourdomain.com/webhooks/stripe/main` over valid HTTPS.
-- [ ] `KESHIER_SECRET_STRIPE_MAIN_API_KEY` (`sk_live_...`) and `KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET` (`whsec_...`) are loaded from your secret manager.
-- [ ] `SPRING_PROFILES_ACTIVE=production` and `KESHIER_WORKER_ENABLED=true`.
+- Stripe Dashboard is in **Live mode** with live `price_...` IDs mapped in `plan_price`.
+- Webhook endpoint points to `https://billing.yourdomain.com/webhooks/stripe/main` over valid HTTPS.
+- `KESHIER_SECRET_STRIPE_MAIN_API_KEY` (`sk_live_...`) and `KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET` (`whsec_...`) are loaded from your secret manager.
+- `SPRING_PROFILES_ACTIVE=production` and `KESHIER_WORKER_ENABLED=true`.
 
 ### How Ongoing Events Work
 

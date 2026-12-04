@@ -262,10 +262,10 @@ Você pode cadastrar sua conta do Stripe, produto, API key, plano e o `price_...
 
 Antes de migrar para tráfego real:
 
-- [ ] O Stripe Dashboard está em **Live mode** com IDs `price_...` de produção mapeados em `plan_price`.
-- [ ] O endpoint de webhook aponta para `https://billing.yourdomain.com/webhooks/stripe/main` sobre HTTPS válido.
-- [ ] `KESHIER_SECRET_STRIPE_MAIN_API_KEY` (`sk_live_...`) e `KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET` (`whsec_...`) são carregados do seu gerenciador de segredos.
-- [ ] `SPRING_PROFILES_ACTIVE=production` e `KESHIER_WORKER_ENABLED=true`.
+- O Stripe Dashboard está em **Live mode** com IDs `price_...` de produção mapeados em `plan_price`.
+- O endpoint de webhook aponta para `https://billing.yourdomain.com/webhooks/stripe/main` sobre HTTPS válido.
+- `KESHIER_SECRET_STRIPE_MAIN_API_KEY` (`sk_live_...`) e `KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET` (`whsec_...`) são carregados do seu gerenciador de segredos.
+- `SPRING_PROFILES_ACTIVE=production` e `KESHIER_WORKER_ENABLED=true`.
 
 ### Como Funcionam os Eventos Contínuos
 

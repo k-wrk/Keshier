@@ -262,10 +262,10 @@ Puedes registrar tu cuenta de Stripe, producto, API key, plan y el ID `price_...
 
 Antes de cambiar a tráfico real:
 
-- [ ] El Panel de Stripe está en **Modo de producción** con IDs reales `price_...` mapeados en `plan_price`.
-- [ ] El endpoint de webhook apunta a `https://billing.yourdomain.com/webhooks/stripe/main` sobre HTTPS válido.
-- [ ] `KESHIER_SECRET_STRIPE_MAIN_API_KEY` (`sk_live_...`) y `KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET` (`whsec_...`) se cargan desde tu gestor de secretos.
-- [ ] `SPRING_PROFILES_ACTIVE=production` y `KESHIER_WORKER_ENABLED=true`.
+- El Panel de Stripe está en **Modo de producción** con IDs reales `price_...` mapeados en `plan_price`.
+- El endpoint de webhook apunta a `https://billing.yourdomain.com/webhooks/stripe/main` sobre HTTPS válido.
+- `KESHIER_SECRET_STRIPE_MAIN_API_KEY` (`sk_live_...`) y `KESHIER_SECRET_STRIPE_MAIN_WEBHOOK_SECRET` (`whsec_...`) se cargan desde tu gestor de secretos.
+- `SPRING_PROFILES_ACTIVE=production` y `KESHIER_WORKER_ENABLED=true`.
 
 ### Cómo funcionan los eventos continuos
 
