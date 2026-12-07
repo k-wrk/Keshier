@@ -526,9 +526,27 @@ class AdminController(
         val product = requireProduct(productKey)
         val plan = adminRepository.findPlanByProductAndKey(product.id, planKey)
             ?: throw NotFoundException("plan_not_found", "Plan not found: $planKey")
+
+        val providerPriceId = request.providerPriceId?.let { raw ->
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) {
+                throw BadRequestException("invalid_provider_price_id", "providerPriceId must not be blank")
+            }
+            trimmed
+        }
+
+        val interval = request.interval?.let { raw ->
+            runCatching { BillingInterval.fromDb(raw.lowercase()) }
+                .getOrElse { throw BadRequestException("invalid_interval", "Invalid interval: $raw") }
+        }
+
         val updated = adminRepository.updatePlanPrice(
             planId = plan.id,
             priceId = priceId,
+            providerPriceId = providerPriceId,
+            currency = request.currency?.uppercase(),
+            interval = interval,
+            intervalCount = request.intervalCount,
             amountMinor = request.amountMinor,
             active = request.active,
         ) ?: throw NotFoundException("plan_price_not_found", "Plan price not found: $priceId")
@@ -544,6 +562,22 @@ class AdminController(
             amountMinor = updated.amountMinor,
             active = updated.active,
         )
+    }
+
+    @DeleteMapping("/products/{productKey}/plans/{planKey}/prices/{priceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deletePlanPrice(
+        @PathVariable productKey: String,
+        @PathVariable planKey: String,
+        @PathVariable priceId: UUID,
+    ) {
+        val product = requireProduct(productKey)
+        val plan = adminRepository.findPlanByProductAndKey(product.id, planKey)
+            ?: throw NotFoundException("plan_not_found", "Plan not found: $planKey")
+        val deleted = adminRepository.deletePlanPrice(plan.id, priceId)
+        if (!deleted) {
+            throw NotFoundException("plan_price_not_found", "Plan price not found: $priceId")
+        }
     }
 
     private fun requireProduct(productKey: String) =
@@ -578,6 +612,12 @@ data class UpdatePlanRequest(
 )
 
 data class UpdatePlanPriceRequest(
+    val providerPriceId: String? = null,
+    @field:Pattern(regexp = "^[A-Za-z]{3}$", message = "must be a 3-letter ISO-4217 currency code")
+    val currency: String? = null,
+    val interval: String? = null,
+    @field:Min(1)
+    val intervalCount: Int? = null,
     @field:Min(0)
     val amountMinor: Long? = null,
     val active: Boolean? = null,

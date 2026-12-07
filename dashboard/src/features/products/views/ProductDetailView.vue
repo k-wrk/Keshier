@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowLeft, KeyRound, Plus, Trash2, Tag, AlertTriangle } from 'lucide-vue-next'
+import { ArrowLeft, KeyRound, Pencil, Plus, Trash2, Tag, AlertTriangle } from 'lucide-vue-next'
 import {
   createApiClient,
   createPlan,
   createPlanPrice,
+  deletePlanPrice,
   fetchApiClients,
   fetchPlanPrices,
   fetchPlans,
@@ -56,8 +57,9 @@ const planForm = reactive({
   featuresJson: '{\n  "flags": {},\n  "limits": {}\n}',
 })
 
-// Create Price state
+// Create/Edit Price state
 const priceModalOpen = ref(false)
+const editingPrice = ref<AdminPlanPrice | null>(null)
 const priceTargetPlanKey = ref('')
 const priceFormError = ref<string | null>(null)
 const priceForm = reactive({
@@ -67,7 +69,13 @@ const priceForm = reactive({
   interval: 'month',
   intervalCount: 1,
   amountMinor: 1990,
+  active: true,
 })
+
+// Delete Price confirmation state
+const deletingPrice = ref<{ planKey: string; price: AdminPlanPrice } | null>(null)
+const deletePriceError = ref<string | null>(null)
+const isDeletingPrice = ref(false)
 
 async function loadAll() {
   isLoading.value = true
@@ -174,6 +182,7 @@ async function handleSavePlan() {
 }
 
 function openAddPrice(planKey: string) {
+  editingPrice.value = null
   priceTargetPlanKey.value = planKey
   const firstProvider = providerAccounts.value[0]
   priceForm.providerAccountKey = firstProvider ? `${firstProvider.provider}:${firstProvider.key}` : ''
@@ -182,31 +191,81 @@ function openAddPrice(planKey: string) {
   priceForm.interval = 'month'
   priceForm.intervalCount = 1
   priceForm.amountMinor = 1990
+  priceForm.active = true
   priceFormError.value = null
   priceModalOpen.value = true
 }
 
-async function handleCreatePrice() {
+function openEditPrice(planKey: string, price: AdminPlanPrice) {
+  editingPrice.value = price
+  priceTargetPlanKey.value = planKey
+  priceForm.providerAccountKey = ''
+  priceForm.providerPriceId = price.providerPriceId
+  priceForm.currency = price.currency
+  priceForm.interval = price.interval
+  priceForm.intervalCount = price.intervalCount
+  priceForm.amountMinor = price.amountMinor
+  priceForm.active = price.active
   priceFormError.value = null
-  const [provider, providerAccountKey] = priceForm.providerAccountKey.split(':')
-  if (!provider || !providerAccountKey) {
-    priceFormError.value = 'Select an active provider account first.'
-    return
-  }
+  priceModalOpen.value = true
+}
+
+async function handleSavePrice() {
+  priceFormError.value = null
   try {
-    await createPlanPrice(productKey.value, priceTargetPlanKey.value, {
-      provider,
-      providerAccountKey,
-      providerPriceId: priceForm.providerPriceId,
-      currency: priceForm.currency.toUpperCase(),
-      interval: priceForm.interval,
-      intervalCount: priceForm.intervalCount,
-      amountMinor: priceForm.amountMinor,
-    })
+    if (editingPrice.value) {
+      await updatePlanPrice(productKey.value, priceTargetPlanKey.value, editingPrice.value.id, {
+        providerPriceId: priceForm.providerPriceId.trim(),
+        currency: priceForm.currency.toUpperCase(),
+        interval: priceForm.interval,
+        intervalCount: priceForm.intervalCount,
+        amountMinor: priceForm.amountMinor,
+        active: priceForm.active,
+      })
+    } else {
+      const [provider, providerAccountKey] = priceForm.providerAccountKey.split(':')
+      if (!provider || !providerAccountKey) {
+        priceFormError.value = 'Select an active provider account first.'
+        return
+      }
+      await createPlanPrice(productKey.value, priceTargetPlanKey.value, {
+        provider,
+        providerAccountKey,
+        providerPriceId: priceForm.providerPriceId.trim(),
+        currency: priceForm.currency.toUpperCase(),
+        interval: priceForm.interval,
+        intervalCount: priceForm.intervalCount,
+        amountMinor: priceForm.amountMinor,
+      })
+    }
     priceModalOpen.value = false
-    await loadAll()
+    pricesByPlan.value[priceTargetPlanKey.value] = await fetchPlanPrices(
+      productKey.value,
+      priceTargetPlanKey.value,
+    )
   } catch (err: unknown) {
-    priceFormError.value = err instanceof Error ? err.message : 'Failed to create price'
+    priceFormError.value = err instanceof Error ? err.message : 'Failed to save price'
+  }
+}
+
+function openDeletePrice(planKey: string, price: AdminPlanPrice) {
+  deletingPrice.value = { planKey, price }
+  deletePriceError.value = null
+}
+
+async function handleConfirmDeletePrice() {
+  if (!deletingPrice.value) return
+  const { planKey, price } = deletingPrice.value
+  isDeletingPrice.value = true
+  deletePriceError.value = null
+  try {
+    await deletePlanPrice(productKey.value, planKey, price.id)
+    deletingPrice.value = null
+    pricesByPlan.value[planKey] = await fetchPlanPrices(productKey.value, planKey)
+  } catch (err: unknown) {
+    deletePriceError.value = err instanceof Error ? err.message : 'Failed to delete price'
+  } finally {
+    isDeletingPrice.value = false
   }
 }
 
@@ -358,13 +417,31 @@ async function handleTogglePrice(planKey: string, price: AdminPlanPrice) {
                   <StatusBadge :status="String(price.active)" />
                 </td>
                 <td class="px-3 py-2 text-right">
-                  <button
-                    type="button"
-                    class="text-xs font-medium text-[var(--k-accent)] hover:underline cursor-pointer"
-                    @click="handleTogglePrice(plan.key, price)"
-                  >
-                    {{ price.active ? 'Deactivate' : 'Activate' }}
-                  </button>
+                  <div class="inline-flex items-center justify-end gap-3">
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 text-xs font-medium text-[var(--k-text-secondary)] hover:text-[var(--k-text)] cursor-pointer"
+                      @click="openEditPrice(plan.key, price)"
+                    >
+                      <Pencil class="h-3.5 w-3.5" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="text-xs font-medium text-[var(--k-accent)] hover:underline cursor-pointer"
+                      @click="handleTogglePrice(plan.key, price)"
+                    >
+                      {{ price.active ? 'Deactivate' : 'Activate' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:underline cursor-pointer"
+                      @click="openDeletePrice(plan.key, price)"
+                    >
+                      <Trash2 class="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -524,10 +601,14 @@ async function handleTogglePrice(planKey: string, price: AdminPlanPrice) {
       </form>
     </BaseModal>
 
-    <!-- Add Price Modal -->
-    <BaseModal :open="priceModalOpen" :title="`Add Price to ${priceTargetPlanKey}`" @close="priceModalOpen = false">
-      <form class="space-y-4" @submit.prevent="handleCreatePrice">
-        <div>
+    <!-- Add/Edit Price Modal -->
+    <BaseModal
+      :open="priceModalOpen"
+      :title="editingPrice ? `Edit Price (${priceTargetPlanKey})` : `Add Price to ${priceTargetPlanKey}`"
+      @close="priceModalOpen = false"
+    >
+      <form class="space-y-4" @submit.prevent="handleSavePrice">
+        <div v-if="!editingPrice">
           <label class="mb-1 block text-xs font-medium text-[var(--k-text-secondary)]">Provider Account</label>
           <select v-model="priceForm.providerAccountKey" required class="k-input w-full">
             <option
@@ -565,11 +646,19 @@ async function handleTogglePrice(planKey: string, price: AdminPlanPrice) {
           </div>
         </div>
 
-        <div>
-          <label class="mb-1 block text-xs font-medium text-[var(--k-text-secondary)]">
-            Amount (minor units, e.g. 1990 = 19.90)
-          </label>
-          <input v-model.number="priceForm.amountMinor" type="number" min="0" required class="k-input w-full font-mono" />
+        <div class="grid grid-cols-2 gap-3">
+          <div :class="editingPrice ? '' : 'col-span-2'">
+            <label class="mb-1 block text-xs font-medium text-[var(--k-text-secondary)]">
+              Amount (minor units, e.g. 1990 = 19.90)
+            </label>
+            <input v-model.number="priceForm.amountMinor" type="number" min="0" required class="k-input w-full font-mono" />
+          </div>
+          <div v-if="editingPrice" class="flex items-end pb-2">
+            <label class="flex items-center gap-2 text-sm">
+              <input v-model="priceForm.active" type="checkbox" class="h-4 w-4 rounded accent-[var(--k-primary)]" />
+              Price active
+            </label>
+          </div>
         </div>
 
         <p v-if="priceFormError" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
@@ -578,9 +667,42 @@ async function handleTogglePrice(planKey: string, price: AdminPlanPrice) {
 
         <div class="flex justify-end gap-2">
           <button type="button" class="k-btn-secondary" @click="priceModalOpen = false">Cancel</button>
-          <button type="submit" class="k-btn-primary">Add Price</button>
+          <button type="submit" class="k-btn-primary">{{ editingPrice ? 'Save Price' : 'Add Price' }}</button>
         </div>
       </form>
+    </BaseModal>
+
+    <!-- Delete Price Confirmation Modal -->
+    <BaseModal :open="deletingPrice !== null" title="Delete Price" @close="deletingPrice = null">
+      <div v-if="deletingPrice" class="space-y-4">
+        <p class="text-sm text-[var(--k-text-secondary)]">
+          Are you sure you want to permanently delete price
+          <code class="font-mono text-[var(--k-accent)]">{{ deletingPrice.price.providerPriceId }}</code>
+          ({{ formatAmount(deletingPrice.price.amountMinor, deletingPrice.price.currency) }}
+          {{ formatInterval(deletingPrice.price.interval, deletingPrice.price.intervalCount) }})?
+        </p>
+        <p class="text-xs text-[var(--k-text-muted)]">
+          Prices already linked to existing subscriptions cannot be deleted and must be deactivated instead.
+        </p>
+
+        <p v-if="deletePriceError" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
+          {{ deletePriceError }}
+        </p>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" class="k-btn-secondary" :disabled="isDeletingPrice" @click="deletingPrice = null">
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50 cursor-pointer"
+            :disabled="isDeletingPrice"
+            @click="handleConfirmDeletePrice"
+          >
+            {{ isDeletingPrice ? 'Deleting…' : 'Delete Price' }}
+          </button>
+        </div>
+      </div>
     </BaseModal>
   </div>
 </template>

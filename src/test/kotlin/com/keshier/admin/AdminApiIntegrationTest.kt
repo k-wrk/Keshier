@@ -351,4 +351,95 @@ class AdminApiIntegrationTest {
         val report = retentionService.purgeExpired()
         assertEquals(1, report.purgedWebhookPayloads)
     }
+
+    @Test
+    fun `admin can edit plan price fields and delete unused prices`() {
+        val accountJson = mockMvc.post("/v1/admin/provider-accounts") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"provider":"stripe","key":"main","displayName":"Stripe","secretRef":"STRIPE_MAIN"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        val accountId = UUID.fromString(objectMapper.readTree(accountJson).path("id").asString())
+
+        mockMvc.post("/v1/admin/products") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"key":"acme","name":"Acme"}"""
+        }.andExpect { status { isCreated() } }
+
+        val planJson = mockMvc.post("/v1/admin/products/acme/plans") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"key":"pro","name":"Pro","segment":"B2C","billingModel":"flat"}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        val planId = UUID.fromString(objectMapper.readTree(planJson).path("id").asString())
+
+        val priceJson = mockMvc.post("/v1/admin/products/acme/plans/pro/prices") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"provider":"stripe","providerAccountKey":"main","providerPriceId":"price_wrong","currency":"BRL","interval":"month","intervalCount":1,"amountMinor":19900}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        val priceId = UUID.fromString(objectMapper.readTree(priceJson).path("id").asString())
+
+        // Edit interval from month -> year and update providerPriceId/amount/currency
+        mockMvc.patch("/v1/admin/products/acme/plans/pro/prices/$priceId") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"providerPriceId":"price_annual_1","currency":"usd","interval":"year","intervalCount":1,"amountMinor":19990}"""
+        }.andExpect {
+            status { isOk() }
+            jsonPath("$.providerPriceId") { value("price_annual_1") }
+            jsonPath("$.currency") { value("USD") }
+            jsonPath("$.interval") { value("year") }
+            jsonPath("$.intervalCount") { value(1) }
+            jsonPath("$.amountMinor") { value(19990) }
+        }
+
+        // Delete unused price -> 204 No Content
+        mockMvc.delete("/v1/admin/products/acme/plans/pro/prices/$priceId") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+        }.andExpect {
+            status { isNoContent() }
+        }
+
+        // Deleting again -> 404 Not Found
+        mockMvc.delete("/v1/admin/products/acme/plans/pro/prices/$priceId") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+        }.andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("plan_price_not_found") }
+        }
+
+        // Re-create with the same providerPriceId succeeds now that the old price was deleted
+        val recreatedJson = mockMvc.post("/v1/admin/products/acme/plans/pro/prices") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"provider":"stripe","providerAccountKey":"main","providerPriceId":"price_annual_1","currency":"BRL","interval":"year","intervalCount":1,"amountMinor":19900}"""
+        }.andExpect { status { isCreated() } }.andReturn().response.contentAsString
+        val recreatedPriceId = UUID.fromString(objectMapper.readTree(recreatedJson).path("id").asString())
+
+        // Link a subscription to the price -> DELETE must fail with 409 plan_price_in_use
+        val customerId = "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        jdbc.sql("INSERT INTO customer (id, email) VALUES (:id, 'sub@example.com')")
+            .param("id", customerId)
+            .update()
+        jdbc.sql(
+            """
+            INSERT INTO subscription (customer_id, plan_id, plan_price_id, provider_account_id, provider_ref, status, source_event_at)
+            VALUES (:customerId, :planId, :priceId, :accountId, 'sub_123', 'active', now())
+            """.trimIndent()
+        )
+            .param("customerId", customerId)
+            .param("planId", planId)
+            .param("priceId", recreatedPriceId)
+            .param("accountId", accountId)
+            .update()
+
+        mockMvc.delete("/v1/admin/products/acme/plans/pro/prices/$recreatedPriceId") {
+            header("Authorization", "Bearer $ADMIN_KEY")
+        }.andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("plan_price_in_use") }
+        }
+    }
 }

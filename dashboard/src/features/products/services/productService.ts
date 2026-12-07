@@ -164,13 +164,33 @@ export function updatePlanPrice(
   productKey: string,
   planKey: string,
   priceId: string,
-  payload: { amountMinor?: number; active?: boolean },
+  payload: {
+    providerPriceId?: string
+    currency?: string
+    interval?: string
+    intervalCount?: number
+    amountMinor?: number
+    active?: boolean
+  },
 ): Promise<AdminPlanPrice> {
   return apiRequest<AdminPlanPrice>(
     `/v1/admin/products/${productKey}/plans/${planKey}/prices/${priceId}`,
     {
       method: 'PATCH',
       body: payload,
+    },
+  )
+}
+
+export function deletePlanPrice(
+  productKey: string,
+  planKey: string,
+  priceId: string,
+): Promise<void> {
+  return apiRequest<void>(
+    `/v1/admin/products/${productKey}/plans/${planKey}/prices/${priceId}`,
+    {
+      method: 'DELETE',
     },
   )
 }

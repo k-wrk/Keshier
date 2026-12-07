@@ -9,6 +9,7 @@ import com.keshier.catalog.Product
 import com.keshier.catalog.ProviderAccount
 import com.keshier.catalog.Segment
 import com.keshier.common.ConflictException
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
@@ -377,44 +378,81 @@ class AdminRepository(
     fun updatePlanPrice(
         planId: UUID,
         priceId: UUID,
-        amountMinor: Long?,
-        active: Boolean?,
+        providerPriceId: String? = null,
+        currency: String? = null,
+        interval: BillingInterval? = null,
+        intervalCount: Int? = null,
+        amountMinor: Long? = null,
+        active: Boolean? = null,
     ): PlanPrice? =
-        jdbc.sql(
-            """
-            UPDATE plan_price pp
-            SET amount_minor = COALESCE(:amountMinor, pp.amount_minor),
-                active       = COALESCE(:active, pp.active),
-                updated_at   = now()
-            FROM provider_account pa
-            WHERE pp.id = :priceId
-              AND pp.plan_id = :planId
-              AND pa.id = pp.provider_account_id
-            RETURNING pp.id, pp.plan_id, pp.provider_account_id, pa.provider,
-                      pp.provider_price_id, pp.currency, pp.interval, pp.interval_count,
-                      pp.amount_minor, pp.active
-            """.trimIndent()
-        )
-            .param("planId", planId)
-            .param("priceId", priceId)
-            .param("amountMinor", amountMinor)
-            .param("active", active)
-            .query { rs, _ ->
-                PlanPrice(
-                    id = rs.getObject("id", UUID::class.java),
-                    planId = rs.getObject("plan_id", UUID::class.java),
-                    providerAccountId = rs.getObject("provider_account_id", UUID::class.java),
-                    provider = rs.getString("provider"),
-                    providerPriceId = rs.getString("provider_price_id"),
-                    currency = rs.getString("currency"),
-                    interval = BillingInterval.fromDb(rs.getString("interval")),
-                    intervalCount = rs.getInt("interval_count"),
-                    amountMinor = rs.getLong("amount_minor"),
-                    active = rs.getBoolean("active"),
-                )
-            }
-            .optional()
-            .orElse(null)
+        try {
+            jdbc.sql(
+                """
+                UPDATE plan_price pp
+                SET provider_price_id = COALESCE(:providerPriceId, pp.provider_price_id),
+                    currency          = COALESCE(:currency, pp.currency),
+                    interval          = COALESCE(:interval, pp.interval),
+                    interval_count    = COALESCE(:intervalCount, pp.interval_count),
+                    amount_minor      = COALESCE(:amountMinor, pp.amount_minor),
+                    active            = COALESCE(:active, pp.active),
+                    updated_at        = now()
+                FROM provider_account pa
+                WHERE pp.id = :priceId
+                  AND pp.plan_id = :planId
+                  AND pa.id = pp.provider_account_id
+                RETURNING pp.id, pp.plan_id, pp.provider_account_id, pa.provider,
+                          pp.provider_price_id, pp.currency, pp.interval, pp.interval_count,
+                          pp.amount_minor, pp.active
+                """.trimIndent()
+            )
+                .param("planId", planId)
+                .param("priceId", priceId)
+                .param("providerPriceId", providerPriceId)
+                .param("currency", currency?.uppercase())
+                .param("interval", interval?.dbValue)
+                .param("intervalCount", intervalCount)
+                .param("amountMinor", amountMinor)
+                .param("active", active)
+                .query { rs, _ ->
+                    PlanPrice(
+                        id = rs.getObject("id", UUID::class.java),
+                        planId = rs.getObject("plan_id", UUID::class.java),
+                        providerAccountId = rs.getObject("provider_account_id", UUID::class.java),
+                        provider = rs.getString("provider"),
+                        providerPriceId = rs.getString("provider_price_id"),
+                        currency = rs.getString("currency"),
+                        interval = BillingInterval.fromDb(rs.getString("interval")),
+                        intervalCount = rs.getInt("interval_count"),
+                        amountMinor = rs.getLong("amount_minor"),
+                        active = rs.getBoolean("active"),
+                    )
+                }
+                .optional()
+                .orElse(null)
+        } catch (_: DuplicateKeyException) {
+            throw ConflictException(
+                "plan_price_already_exists",
+                "Price '$providerPriceId' already exists for this provider account",
+            )
+        }
+
+    fun deletePlanPrice(planId: UUID, priceId: UUID): Boolean =
+        try {
+            jdbc.sql(
+                """
+                DELETE FROM plan_price
+                WHERE id = :priceId AND plan_id = :planId
+                """.trimIndent()
+            )
+                .param("priceId", priceId)
+                .param("planId", planId)
+                .update() > 0
+        } catch (_: DataIntegrityViolationException) {
+            throw ConflictException(
+                "plan_price_in_use",
+                "Cannot delete price because it is referenced by existing subscriptions. Deactivate it instead.",
+            )
+        }
 
     private fun mapProviderAccount(rs: ResultSet): ProviderAccount =
         ProviderAccount(
