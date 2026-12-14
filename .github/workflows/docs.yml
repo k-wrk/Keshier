@@ -6,9 +6,7 @@ on:
       - main
     paths:
       - "docs/**"
-      - "docs-pt/**"
-      - "docs-es/**"
-      - "zensical*.toml"
+      - "zensical.toml"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -34,15 +32,8 @@ jobs:
         with:
           python-version: 3.x
       - run: pip install zensical
-      - name: Share stylesheets and diagrams across locales
-        run: |
-          cp -r docs/stylesheets docs/assets docs-pt/
-          cp -r docs/stylesheets docs/assets docs-es/
-      - name: Build English, Portuguese, and Spanish docs
-        run: |
-          zensical build --clean
-          zensical build --config-file zensical.pt.toml
-          zensical build --config-file zensical.es.toml
+      - name: Build documentation
+        run: zensical build --clean
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- Left lit face (luminous mint-teal -> teal) -->
+    <linearGradient id="ksh-pyr-left" x1="12" y1="18" x2="31" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#99f6e4"/>
+      <stop offset="48%" stop-color="#14b8a6"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <linearGradient id="ksh-pyr-left-sub" x1="16" y1="20" x2="30" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f0fdfa" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- Right shaded face (deep petrol teal -> dark abyss) -->
+    <linearGradient id="ksh-pyr-right" x1="31" y1="23" x2="53" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#115e59"/>
+      <stop offset="100%" stop-color="#042f2e"/>
+    </linearGradient>
+    <linearGradient id="ksh-pyr-right-sub" x1="32" y1="24" x2="48" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#042f2e" stop-opacity="0.48"/>
+    </linearGradient>
+
+    <!-- Golden faceted capstone (left lit + right shaded) -->
+    <linearGradient id="ksh-gold-left" x1="25" y1="8" x2="32" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="45%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="ksh-gold-right" x1="32" y1="8" x2="40" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Main teal crystal pyramid body (sleek taller proportion, 28° elevation, pure polygons) -->
+  <!-- Left lit face -->
+  <polygon points="24.60,20.39 31.09,24.29 29.33,56.09 10.24,44.62" fill="url(#ksh-pyr-left)"/>
+  <!-- Internal crystal facets on left face -->
+  <polygon points="24.60,20.39 31.09,24.29 21.71,33.44 10.24,44.62" fill="url(#ksh-pyr-left-sub)"/>
+  <polygon points="31.09,24.29 29.33,56.09 21.71,33.44" fill="#0d9488" opacity="0.28"/>
+
+  <!-- Right shaded face -->
+  <polygon points="31.09,24.29 39.40,21.24 53.76,47.13 29.33,56.09" fill="url(#ksh-pyr-right)"/>
+  <!-- Internal crystal facets on right face -->
+  <polygon points="31.09,24.29 39.40,21.24 41.97,35.25 29.33,56.09" fill="url(#ksh-pyr-right-sub)"/>
+  <polygon points="39.40,21.24 53.76,47.13 41.97,35.25" fill="#042f2e" opacity="0.42"/>
+
+  <!-- Golden faceted capstone (pyramidion) -->
+  <polygon points="32.00,7.91 24.60,20.39 31.09,24.29" fill="url(#ksh-gold-left)"/>
+  <polygon points="32.00,7.91 31.09,24.29 39.40,21.24" fill="url(#ksh-gold-right)"/>
+  <!-- Subtle specular highlight facet on capstone left -->
+  <polygon points="32.00,7.91 27.40,17.80 31.25,20.40" fill="#ffffff" opacity="0.32"/>
+</svg>

@@ -5,7 +5,6 @@ site_url = "https://k-wrk.github.io/Keshier/"
 
 repo_url = "https://github.com/k-wrk/Keshier"
 repo_name = "k-wrk/Keshier"
-edit_uri = "edit/main/docs/"
 
 docs_dir = "docs"
 site_dir = "site"
@@ -29,6 +28,7 @@ nav = [
     { "Deploy with Docker" = "guides/docker-deployment.md" },
     { "Deploy with Konvey" = "guides/konvey-deployment.md" },
     { "Stripe + Keshier Setup" = "guides/stripe.md" },
+    { "PayPal + Keshier Setup" = "guides/paypal.md" },
     { "Checkout Integration" = "guides/checkout-flow.md" },
     { "Webhooks & Reconciliation" = "guides/webhooks-reconciliation.md" },
     { "Payment Providers & Roadmap" = "guides/custom-providers.md" },
@@ -39,18 +39,16 @@ nav = [
   ] },
   { "Architecture" = [
     { "Production Deployment" = "architecture/deployment.md" },
-    { "Data Model" = "architecture/data-model.md" },
-    { "Decisions (ADRs)" = "architecture/decisions.md" },
   ] },
 ]
 
 [project.theme]
 variant = "modern"
 language = "en"
+logo = "assets/logo.svg"
+favicon = "assets/favicon.png"
 features = [
   "announce.dismiss",
-  "content.action.edit",
-  "content.action.view",
   "content.code.annotate",
   "content.code.copy",
   "content.code.select",
@@ -79,33 +77,18 @@ text = "Inter"
 code = "JetBrains Mono"
 
 [[project.theme.palette]]
-scheme = "slate"
-primary = "custom"
-accent = "custom"
-toggle.icon = "lucide/sun"
-toggle.name = "Switch to light mode"
-
-[[project.theme.palette]]
 scheme = "default"
-primary = "custom"
-accent = "custom"
+primary = "white"
+accent = "teal"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to dark mode"
 
-[[project.extra.alternate]]
-name = "English"
-link = "/Keshier/"
-lang = "en"
-
-[[project.extra.alternate]]
-name = "Português"
-link = "/Keshier/pt/"
-lang = "pt-BR"
-
-[[project.extra.alternate]]
-name = "Español"
-link = "/Keshier/es/"
-lang = "es"
+[[project.theme.palette]]
+scheme = "slate"
+primary = "black"
+accent = "amber"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"

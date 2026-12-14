@@ -16,6 +16,7 @@ import {
 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useThemeStore } from '@/stores/useThemeStore'
+import keshierLogo from '@/assets/logo.svg'
 
 const route = useRoute()
 const router = useRouter()
@@ -63,11 +64,7 @@ async function handleLogout() {
     >
       <div class="flex h-16 items-center justify-between border-b border-[var(--k-border)] px-5">
         <RouterLink to="/" class="flex items-center gap-2.5" @click="mobileOpen = false">
-          <div
-            class="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--k-primary)] font-mono text-sm font-bold text-white"
-          >
-            K
-          </div>
+          <img :src="keshierLogo" alt="Keshier" class="h-8 w-8 shrink-0" />
           <div>
             <p class="text-sm font-bold leading-none tracking-tight">Keshier</p>
             <p class="mt-0.5 text-[11px] text-[var(--k-text-muted)]">Billing Admin</p>
@@ -95,7 +92,7 @@ async function handleLogout() {
               class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
               :class="
                 isActive(item.name)
-                  ? 'bg-[var(--k-primary)] text-white shadow-sm shadow-[#412ad5]/30'
+                  ? 'bg-[var(--k-primary)] text-white shadow-sm shadow-[#0f766e]/30'
                   : 'text-[var(--k-text-secondary)] hover:bg-[var(--k-surface-hover)] hover:text-[var(--k-text)]'
               "
               @click="mobileOpen = false"
@@ -118,7 +115,7 @@ async function handleLogout() {
               class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
               :class="
                 isActive(item.name)
-                  ? 'bg-[var(--k-primary)] text-white shadow-sm shadow-[#412ad5]/30'
+                  ? 'bg-[var(--k-primary)] text-white shadow-sm shadow-[#0f766e]/30'
                   : 'text-[var(--k-text-secondary)] hover:bg-[var(--k-surface-hover)] hover:text-[var(--k-text)]'
               "
               @click="mobileOpen = false"

@@ -11,7 +11,7 @@ Keshier separates **what a subscriber receives** (`plan`) from **how they pay fo
 | **Product** | An application or service selling subscriptions. | `acme-app`, `studio-pro` |
 | **Plan** | *What the customer gets*: segment, billing model, and feature entitlements. | `b2c_pro`, `b2b_team` |
 | **Plan Price** | *How the customer pays*: currency, interval, minor-unit amount, and provider price ID. | USD \$19.90/month on `stripe/main` |
-| **Provider Account** | A configured account at a payment provider (credentials resolved via `secret_ref`). | `stripe/main`, `pagseguro/br` |
+| **Provider Account** | A configured account at a payment provider (credentials resolved via `secret_ref`). | `stripe/main`, `paypal/global` |
 
 !!! tip "Monthly and annual are two prices, not two plans"
     If your **Pro** plan is available monthly and annually in both USD and BRL, create **one `plan`** (`pro`) and attach **four `plan_price` rows** to it. Your entitlement logic never needs to care which interval or currency the customer chose.

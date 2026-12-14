@@ -13,7 +13,7 @@ const badgeClasses = computed(() => {
       return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 dark:text-emerald-300'
     case 'trialing':
     case 'received':
-      return 'bg-indigo-500/15 text-indigo-600 border-indigo-500/30 dark:text-[#a1b1ff]'
+      return 'bg-teal-500/15 text-teal-700 border-teal-500/30 dark:text-[#5eead4]'
     case 'past_due':
     case 'incomplete':
       return 'bg-amber-500/15 text-amber-600 border-amber-500/30 dark:text-amber-300'

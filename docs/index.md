@@ -5,131 +5,112 @@ hide:
   - toc
 ---
 
-<div class="keshier-landing" markdown>
+<div class="ksh-hero-split">
+  <div class="ksh-hero-left">
+    <div class="ksh-badge">v1.0 • Multi-Provider Billing</div>
+    <h1>Billing decoupled for <span class="ksh-hero-accent">multi-product</span> teams.</h1>
+    <p class="ksh-subtitle">
+      <strong>Keshier</strong> is a standalone multi-product, multi-provider billing and subscription service with a built-in Admin Dashboard. Your apps never talk to Stripe or PayPal directly — they talk only to Keshier.
+    </p>
+    <div class="ksh-actions">
+      <a class="ksh-btn ksh-btn-primary" href="getting-started/quickstart/">Get Started →</a>
+      <a class="ksh-btn ksh-btn-secondary" href="api/endpoints/">API Reference</a>
+    </div>
+    <div class="ksh-hero-meta">
+      <span>Single Docker container</span>
+      <span>Zero PCI card scope</span>
+      <span>Apache-2.0 open source</span>
+    </div>
+  </div>
 
-<div class="keshier-hero-center" markdown>
-<img src="assets/keshier-mascot.png" alt="Keshier Mascot" class="keshier-mascot" />
+  <div class="ksh-hero-code">
+    <div class="ksh-hero-code-bar">
+      <span>POST /v1/checkout-sessions</span>
+      <span>Keshier v1.0</span>
+    </div>
+    <pre><code><span class="ksh-cm"># 1. Start hosted checkout without touching Stripe SDKs</span>
+<span class="ksh-kw">POST</span> /v1/checkout-sessions
+<span class="ksh-ty">Authorization:</span> Bearer ksh_live_...
+<span class="ksh-ty">Idempotency-Key:</span> chk_01J9X7Q2...
 
-<h1 class="keshier-hero-title">Billing made easier for multi-product teams.</h1>
-
-<p class="keshier-hero-subtitle">
-Keshier is a standalone <strong>multi-product, multi-provider</strong> billing and subscription service with a built-in Admin Dashboard. Your apps never talk to Stripe, PayPal, or PagSeguro directly — they talk only to Keshier.
-</p>
-
-<div class="keshier-install-box" markdown>
-```bash
-git clone https://github.com/k-wrk/keshier.git && cd keshier && docker compose up -d
-```
-</div>
-
-<div class="keshier-cta-row" markdown>
-[Get Started →](getting-started/quickstart.md){ .md-button .md-button--primary }
-[Admin Dashboard](guides/admin-dashboard.md){ .md-button }
-[API Reference](api/endpoints.md){ .md-button }
-[GitHub](https://github.com/k-wrk/Keshier){ .md-button }
-</div>
-</div>
-
----
-
-<div class="keshier-terminal" markdown>
-<div class="keshier-terminal__bar">
-  <span class="keshier-dot keshier-dot--red"></span>
-  <span class="keshier-dot keshier-dot--yellow"></span>
-  <span class="keshier-dot keshier-dot--green"></span>
-  <span class="keshier-terminal__title">POST /v1/checkout-sessions  ·  Keshier v1.0</span>
-</div>
-
-```text
-$ curl -X POST https://billing.example.com/v1/checkout-sessions \
-  -H "Authorization: Bearer ksh_live_..." \
-  -H "Idempotency-Key: chk_01J9X7Q2..." \
-  -d '{"customerId":"cus_01J9...","priceId":"prc_pro_monthly","successUrl":"https://app.example.com/ok"}'
-
-HTTP/1.1 200 OK
 {
-  "id": "cs_01J9X7Q5M8W2...",
-  "status": "OPEN",
-  "provider": "STRIPE",
-  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_live_..."
+  <span class="ksh-str">"customerId"</span>: <span class="ksh-str">"cus_01J9X7..."</span>,
+  <span class="ksh-str">"priceId"</span>:    <span class="ksh-str">"prc_pro_monthly"</span>,
+  <span class="ksh-str">"successUrl"</span>: <span class="ksh-str">"https://app.example.com/ok"</span>
 }
 
-✓ Webhook verified & deduplicated in PostgreSQL (FOR UPDATE SKIP LOCKED)
-✓ Full subscription snapshot synced → status: ACTIVE
-✓ GET /v1/customers/cus_01J9.../entitlements → ["pro", "seats:10"]
-```
+<span class="ksh-cm"># 2. Check unified entitlements across all providers</span>
+<span class="ksh-kw">GET</span> /v1/customers/cus_01J9X7.../entitlements
+<span class="ksh-cm">→ { "hasAccess": true, "flags": ["pro"], "limits": { "seats": 10 } }</span></code></pre>
+  </div>
 </div>
+
+### Run Keshier in seconds
+
+=== "Docker Compose"
+
+    ```bash
+    git clone https://github.com/k-wrk/Keshier.git
+    cd Keshier
+    docker compose up -d
+    ```
+
+=== "Deploy with Konvey"
+
+    ```bash
+    # Zero-downtime SSH deployment to your own VPS
+    konvey deploy
+    ```
+
+=== "From Source"
+
+    ```bash
+    git clone https://github.com/k-wrk/Keshier.git
+    cd Keshier
+    ./gradlew bootRun
+    ```
 
 ---
 
-<h2 class="keshier-section-title">Why Keshier?</h2>
+<h2 class="ksh-section-title">One billing API. Any payment provider.</h2>
+<p class="ksh-section-desc">
+  Built with Kotlin, Spring Boot 4, PostgreSQL, and Vue 3 — designed to stay lightweight, auditable, and cloud-portable without reinventing a payment ledger.
+</p>
 
-<div class="grid cards" markdown>
+<div class="ksh-grid">
+  <a class="ksh-card" href="guides/custom-providers/">
+    <span class="ksh-card-tag">Architecture</span>
+    <h3>Provider-agnostic core</h3>
+    <p>Integrate your apps once against <code>/v1</code>. Add or swap providers behind <code>BillingProvider</code> without changing product code.</p>
+  </a>
 
--   :lucide-layers: **Provider-agnostic core**
+  <a class="ksh-card" href="guides/admin-dashboard/">
+    <span class="ksh-card-tag">Operations</span>
+    <h3>Built-in Admin Dashboard</h3>
+    <p>Manage provider accounts, products, plans, prices, API keys, customers, subscriptions, and webhook retries from <code>/admin/</code>.</p>
+  </a>
 
-    ---
+  <a class="ksh-card" href="concepts/customers/">
+    <span class="ksh-card-tag">Identity</span>
+    <h3>Global customer (ULID)</h3>
+    <p>One customer identity shared across all your products, while strict API Key isolation guarantees products only see their own data.</p>
+  </a>
 
-    Integrate your apps once against `/v1`. Swap or add payment providers behind `BillingProvider` without touching product code.
+  <a class="ksh-card" href="guides/webhooks-reconciliation/">
+    <span class="ksh-card-tag">Reliability</span>
+    <h3>Snapshot-synced &amp; idempotent</h3>
+    <p>Webhooks are deduplicated in PostgreSQL via <code>FOR UPDATE SKIP LOCKED</code> and always sync full provider snapshots — immune to out-of-order events.</p>
+  </a>
 
--   :lucide-layout-dashboard: **Built-in Admin Dashboard**
+  <a class="ksh-card" href="concepts/subscriptions-entitlements/">
+    <span class="ksh-card-tag">Access</span>
+    <h3>Aggregated entitlements</h3>
+    <p>Answer <em>"what does this customer have access to?"</em> in a single call with merged flags, limits, and active subscription windows.</p>
+  </a>
 
-    ---
-
-    Manage providers, products, plans, prices, API keys, customers, subscriptions, and webhook retries right from `/admin/` in the same container.
-
--   :lucide-user-check: **Single global customer (ULID)**
-
-    ---
-
-    One customer identity shared across all your products, while strict API Key isolation guarantees products only see their own subscriptions.
-
--   :lucide-shield-check: **Snapshot-synced & idempotent**
-
-    ---
-
-    Webhooks are deduplicated in PostgreSQL and processed via `FOR UPDATE SKIP LOCKED` workers that sync full provider snapshots — immune to out-of-order events.
-
-</div>
-
----
-
-<h2 class="keshier-section-title">Explore the documentation</h2>
-
-<div class="grid cards" markdown>
-
--   :lucide-rocket: **Getting Started**
-
-    ---
-
-    Run Keshier locally in 5 minutes with Docker Compose, seed your first plan, and execute your first API call.
-
-    [Quickstart guide →](getting-started/quickstart.md)
-
--   :lucide-book-open: **Core Concepts**
-
-    ---
-
-    Learn how API Keys, ULID customers, B2C/B2B catalogs, and aggregated entitlements work together.
-
-    [Explore concepts →](concepts/authentication.md)
-
--   :lucide-code-2: **Integration Guides**
-
-    ---
-
-    Step-by-step walkthroughs for the Admin Dashboard, hosted checkout, Stripe setup, Docker deployment, and webhooks.
-
-    [Admin Dashboard guide →](guides/admin-dashboard.md)
-
--   :lucide-braces: **API Reference**
-
-    ---
-
-    Complete `/v1` endpoint catalog with request/response payloads, conventions, and RFC 9457 error responses.
-
-    [Browse API reference →](api/endpoints.md)
-
-</div>
-
+  <a class="ksh-card" href="api/endpoints/">
+    <span class="ksh-card-tag">Reference</span>
+    <h3>OpenAPI 3 &amp; RFC 9457 errors</h3>
+    <p>Predictable REST endpoints with idempotency keys, Prometheus metrics, Swagger UI, and structured Problem Details errors.</p>
+  </a>
 </div>

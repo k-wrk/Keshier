@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Lock, Moon, Sun, ShieldAlert } from 'lucide-vue-next'
+import { Moon, Sun, ShieldAlert } from 'lucide-vue-next'
+import keshierLogo from '@/assets/logo.svg'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useThemeStore } from '@/stores/useThemeStore'
 import { ApiError } from '@/shared/api/httpClient'
@@ -47,11 +48,7 @@ async function handleSubmit() {
 
     <div class="w-full max-w-md">
       <div class="mb-8 text-center">
-        <div
-          class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--k-primary)] text-white shadow-lg shadow-[#412ad5]/30"
-        >
-          <Lock class="h-5 w-5" />
-        </div>
+        <img :src="keshierLogo" alt="Keshier" class="mx-auto mb-3 h-14 w-14" />
         <h1 class="text-2xl font-bold tracking-tight">Keshier Admin</h1>
         <p class="mt-1.5 text-sm text-[var(--k-text-secondary)]">
           Sign in with the Superadmin credentials from your deploy config.

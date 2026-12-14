@@ -21,6 +21,7 @@ import {
 } from '../services/productService'
 import { fetchProviderAccounts, type ProviderAccount } from '@/features/providers/services/providerService'
 import { formatAmount, formatDateTime, formatInterval } from '@/shared/utils/formatters'
+import { CURRENCY_OPTIONS } from '@/shared/utils/currencies'
 import StatusBadge from '@/shared/components/StatusBadge.vue'
 import CopyButton from '@/shared/components/CopyButton.vue'
 import BaseModal from '@/shared/components/BaseModal.vue'
@@ -70,6 +71,14 @@ const priceForm = reactive({
   intervalCount: 1,
   amountMinor: 1990,
   active: true,
+})
+
+const availableCurrencyOptions = computed(() => {
+  const current = priceForm.currency.trim().toUpperCase()
+  if (!current || CURRENCY_OPTIONS.some((c) => c.code === current)) {
+    return CURRENCY_OPTIONS
+  }
+  return [{ code: current, country: current, label: current }, ...CURRENCY_OPTIONS]
 })
 
 // Delete Price confirmation state
@@ -201,7 +210,7 @@ function openEditPrice(planKey: string, price: AdminPlanPrice) {
   priceTargetPlanKey.value = planKey
   priceForm.providerAccountKey = ''
   priceForm.providerPriceId = price.providerPriceId
-  priceForm.currency = price.currency
+  priceForm.currency = price.currency.toUpperCase()
   priceForm.interval = price.interval
   priceForm.intervalCount = price.intervalCount
   priceForm.amountMinor = price.amountMinor
@@ -626,12 +635,16 @@ async function handleTogglePrice(planKey: string, price: AdminPlanPrice) {
           <input v-model="priceForm.providerPriceId" required placeholder="price_123..." class="k-input w-full font-mono" />
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
-          <div>
+        <div class="grid grid-cols-12 gap-3">
+          <div class="col-span-6">
             <label class="mb-1 block text-xs font-medium text-[var(--k-text-secondary)]">Currency</label>
-            <input v-model="priceForm.currency" required maxlength="3" class="k-input w-full font-mono uppercase" />
+            <select v-model="priceForm.currency" required class="k-input w-full">
+              <option v-for="c in availableCurrencyOptions" :key="c.code" :value="c.code">
+                {{ c.label }}
+              </option>
+            </select>
           </div>
-          <div>
+          <div class="col-span-3">
             <label class="mb-1 block text-xs font-medium text-[var(--k-text-secondary)]">Interval</label>
             <select v-model="priceForm.interval" class="k-input w-full">
               <option value="day">day</option>
@@ -640,7 +653,7 @@ async function handleTogglePrice(planKey: string, price: AdminPlanPrice) {
               <option value="year">year</option>
             </select>
           </div>
-          <div>
+          <div class="col-span-3">
             <label class="mb-1 block text-xs font-medium text-[var(--k-text-secondary)]">Count</label>
             <input v-model.number="priceForm.intervalCount" type="number" min="1" class="k-input w-full font-mono" />
           </div>

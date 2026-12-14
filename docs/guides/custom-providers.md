@@ -9,8 +9,7 @@ Keshier's domain never imports provider-specific classes. Adding a new payment p
 | Provider | Status | Target Region / Methods | Planned Capabilities |
 | :--- | :--- | :--- | :--- |
 | **Stripe** | :lucide-check-circle: **Implemented** | Global — Cards, SEPA, ACH, Invoices | `HOSTED_CHECKOUT`, `SEATS`, `SEND_INVOICE`, `TRIAL`, `PRORATION` |
-| **PayPal** | :lucide-clock: **Planned** | Global — PayPal Wallet & Cards | `HOSTED_CHECKOUT`, `TRIAL` |
-| **PagBank / PagSeguro** | :lucide-clock: **Planned** | Brazil — Pix, Boleto, Local Cards | `HOSTED_CHECKOUT`, `PIX`, `BOLETO` |
+| **PayPal** | :lucide-check-circle: **Implemented** | Global — PayPal Wallet & Cards | `HOSTED_CHECKOUT`, `TRIAL` |
 | **Mercado Pago** | :lucide-clock: **Planned** | Latin America — Pix, Local Cards, Subscriptions | `HOSTED_CHECKOUT`, `PIX` |
 | **Paddle** | :lucide-clock: **Planned** | Global — Merchant of Record (Tax/VAT) | `HOSTED_CHECKOUT`, `SEATS`, `TRIAL` |
 
@@ -25,7 +24,7 @@ Defined in `com.keshier.providers.BillingProvider`:
 
 ```kotlin
 interface BillingProvider {
-    val key: String                         // e.g. "stripe", "paypal", "pagseguro"
+    val key: String                         // e.g. "stripe", "paypal"
     val capabilities: Set<Capability>
 
     fun ensureCustomer(account: ProviderAccount, customer: Customer): ProviderCustomerRef
@@ -82,7 +81,7 @@ Your `verifyAndParse` implementation must:
 | `IGNORED` | Event is not relevant to subscription state. |
 
 !!! tip "Works even with notification-only webhooks"
-    Some regional providers (e.g., PagSeguro / PagBank) send webhooks containing only a notification ID without a full subscription payload. Because Keshier always calls `fetchSubscription(...)` during worker processing, notification-only webhooks work out of the box with no special-case code.
+    Some payment providers send webhooks containing only a notification ID without a full subscription payload. Because Keshier always calls `fetchSubscription(...)` during worker processing, notification-only webhooks work out of the box with no special-case code.
 
 ---
 

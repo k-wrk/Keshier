@@ -206,7 +206,7 @@ Protected by `ROLE_ADMIN`, accepting either `Authorization: Bearer <KESHIER_ADMI
 | `POST` | `/v1/admin/auth/logout` | *(Public)* Revoke the current session and clear the session cookie. |
 | `GET` | `/v1/admin/auth/me` | Return current authenticated admin identity (`email`, `role`, `authMethod`). |
 | `GET` | `/v1/admin/overview` | Aggregated operational KPIs (products, plans, customers, subscriptions & webhooks by status). |
-| `POST` | `/v1/admin/provider-accounts` | Register a payment provider account (`stripe`, `paypal`, `pagseguro`). |
+| `POST` | `/v1/admin/provider-accounts` | Register a payment provider account (`stripe`, `paypal`). |
 | `GET` | `/v1/admin/provider-accounts` | List registered provider accounts. |
 | `PATCH` | `/v1/admin/provider-accounts/{id}` | Update `displayName`, `country`, `secretRef`, or `active`. |
 | `POST` | `/v1/admin/products` | Create a product (`key`, `name`). |

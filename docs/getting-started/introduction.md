@@ -2,7 +2,7 @@
 
 **Keshier** is an independent, multi-product, multi-provider billing and subscription service built with **Kotlin**, **Spring Boot 4 (Java 25)**, and **PostgreSQL**.
 
-Its core goal is simple: **decouple your applications from payment providers**. Products that integrate with Keshier never import Stripe, PayPal, or PagSeguro SDKs, never store payment provider API keys, and never parse provider webhooks. They talk exclusively to Keshier's `/v1` API.
+Its core goal is simple: **decouple your applications from payment providers**. Products that integrate with Keshier never import Stripe or PayPal SDKs, never store payment provider API keys, and never parse provider webhooks. They talk exclusively to Keshier's `/v1` API.
 
 ---
 

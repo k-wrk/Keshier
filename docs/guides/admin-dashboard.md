@@ -70,7 +70,7 @@ Open `https://your-keshier-host/admin/` (or `http://localhost:8080/admin/` local
 - Click **Run Reconcile** to execute an on-demand reconciliation cycle (`POST /v1/admin/reconcile`) and immediately inspect the report (`accountsChecked`, `subscriptionsScanned`, `divergencesCorrected`, `localOrphansDetected`).
 
 ### Provider Accounts
-- Register payment gateway accounts (`stripe`, `paypal`, `pagseguro`) with their symbolic `secretRef` (e.g., `STRIPE_MAIN`), display name, and country.
+- Register payment gateway accounts (`stripe`, `paypal`) with their symbolic `secretRef` (e.g., `STRIPE_MAIN`), display name, and country.
 - Edit display metadata or toggle an account active/inactive without touching the database.
 
 ### Products, API Clients, Plans & Prices
