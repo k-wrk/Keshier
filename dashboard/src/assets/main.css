@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --k-bg: #f6f7ff;
+  --k-surface: #ffffff;
+  --k-surface-elevated: #f1f3ff;
+  --k-surface-hover: #eef0ff;
+  --k-border: #e1e5ff;
+  --k-border-strong: #c8cffc;
+  --k-text: #0a002f;
+  --k-text-secondary: #43497a;
+  --k-text-muted: #6f76a8;
+  --k-primary: #412ad5;
+  --k-primary-hover: #543ef0;
+  --k-primary-soft: rgba(65, 42, 213, 0.1);
+  --k-accent: #412ad5;
+  --k-code-bg: #f1f3ff;
+  --k-glass: rgba(246, 247, 255, 0.88);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --k-bg: #0a002f;
+  --k-surface: #11063d;
+  --k-surface-elevated: #180b4f;
+  --k-surface-hover: #1e105e;
+  --k-border: #241c57;
+  --k-border-strong: #372d78;
+  --k-text: #e4e8ff;
+  --k-text-secondary: #a7b1e6;
+  --k-text-muted: #747cc2;
+  --k-primary: #412ad5;
+  --k-primary-hover: #543ef0;
+  --k-primary-soft: rgba(161, 177, 255, 0.12);
+  --k-accent: #a1b1ff;
+  --k-code-bg: #0e0436;
+  --k-glass: rgba(10, 0, 47, 0.88);
+}
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--k-bg);
+    color: var(--k-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.k-card {
+  background-color: var(--k-surface);
+  border: 1px solid var(--k-border);
+  border-radius: 0.85rem;
+}
+
+.k-input {
+  background-color: var(--k-code-bg);
+  border: 1px solid var(--k-border);
+  color: var(--k-text);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  min-height: 2.375rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select.k-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23747cc2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 1rem 1rem;
+  cursor: pointer;
+}
+
+.k-input:focus {
+  outline: none;
+  border-color: var(--k-primary);
+  box-shadow: 0 0 0 3px rgba(65, 42, 213, 0.22);
+}
+
+.k-btn-primary {
+  background-color: var(--k-primary);
+  color: #ffffff;
+  border-radius: 0.55rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.k-btn-primary:hover:not(:disabled) {
+  background-color: var(--k-primary-hover);
+  box-shadow: 0 6px 20px rgba(65, 42, 213, 0.35);
+}
+
+.k-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.k-btn-secondary {
+  background-color: transparent;
+  color: var(--k-text);
+  border: 1px solid var(--k-border-strong);
+  border-radius: 0.55rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.9rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.k-btn-secondary:hover:not(:disabled) {
+  background-color: var(--k-surface-hover);
+  border-color: var(--k-accent);
+}
+
+.k-btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+dialog::backdrop {
+  background: rgba(5, 0, 25, 0.72);
+  backdrop-filter: blur(4px);
+}

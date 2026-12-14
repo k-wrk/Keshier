@@ -1,0 +1,10 @@
+{
+  "dashboard": {
+    "enabled": true,
+    "sessionTtlMinutes": 480
+  },
+  "superadmin": {
+    "email": "admin@keshier.local",
+    "password": "change-me-strong-password"
+  }
+}

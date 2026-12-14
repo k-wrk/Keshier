@@ -1,0 +1,266 @@
+/* ==========================================================================
+   Keshier Documentation Theme
+   Palette inspired by midnight indigo (#0a002f), electric violet (#412ad5),
+   and luminous periwinkle (#a1b1ff / #c7d2ff).
+   ========================================================================== */
+
+/* Dark mode (slate) — matches the midnight-violet palette */
+[data-md-color-scheme="slate"] {
+  --md-hue: 252;
+  --md-primary-fg-color: #412ad5;
+  --md-primary-fg-color--light: #6350e8;
+  --md-primary-fg-color--dark: #2c1aa3;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #c7d2ff;
+
+  --md-accent-fg-color: #a1b1ff;
+  --md-accent-fg-color--transparent: rgba(161, 177, 255, 0.14);
+
+  --md-default-bg-color: #0a002f;
+  --md-default-bg-color--light: #11063d;
+  --md-default-bg-color--lighter: #180b4f;
+  --md-default-bg-color--lightest: #272258;
+
+  --md-default-fg-color: #e4e8ff;
+  --md-default-fg-color--light: #a7b1e6;
+  --md-default-fg-color--lighter: #747cc2;
+  --md-default-fg-color--lightest: rgba(161, 177, 255, 0.14);
+
+  --md-typeset-a-color: #a1b1ff;
+  --md-code-bg-color: #120640;
+  --md-code-fg-color: #d7deff;
+  --md-code-hl-color: rgba(65, 42, 213, 0.35);
+
+  --md-footer-bg-color: #070022;
+  --md-footer-bg-color--dark: #050019;
+}
+
+/* Light mode (default) — crisp daylight companion */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #412ad5;
+  --md-primary-fg-color--light: #5b45eb;
+  --md-primary-fg-color--dark: #2c1aa3;
+  --md-accent-fg-color: #412ad5;
+  --md-accent-fg-color--transparent: rgba(65, 42, 213, 0.08);
+  --md-typeset-a-color: #412ad5;
+  --md-code-bg-color: #f4f5ff;
+}
+
+/* Refined headings in dark mode */
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2,
+[data-md-color-scheme="slate"] .md-typeset h3 {
+  color: #c7d2ff;
+  letter-spacing: -0.02em;
+}
+
+[data-md-color-scheme="slate"] .md-typeset h1 {
+  color: #a1b1ff;
+  font-weight: 700;
+}
+
+[data-md-color-scheme="default"] .md-typeset h1 {
+  color: #0a002f;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Pill CTA buttons matching the electric-indigo pill style */
+.md-typeset .md-button {
+  border-radius: 9999px;
+  font-weight: 600;
+  padding: 0.65em 1.45em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.md-typeset .md-button--primary {
+  background-color: #412ad5;
+  border-color: #412ad5;
+  color: #e9edff;
+}
+
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background-color: #543ef0;
+  border-color: #543ef0;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(65, 42, 213, 0.45);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  border-color: #2d2666;
+  color: #c7d2ff;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover {
+  border-color: #a1b1ff;
+  background-color: rgba(161, 177, 255, 0.1);
+  color: #ffffff;
+}
+
+/* Full-width Bun-inspired Landing Page */
+.keshier-landing {
+  max-width: 58rem;
+  margin: 0 auto;
+}
+
+.keshier-hero-center {
+  text-align: center;
+  padding: 2.2rem 0 1.8rem;
+}
+
+.keshier-mascot {
+  width: 164px;
+  height: 164px;
+  object-fit: contain;
+  margin: 0 auto 1.25rem;
+  display: block;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.keshier-hero-title {
+  font-size: clamp(2rem, 4vw, 3.1rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.035em !important;
+  margin: 0 auto 1rem !important;
+  max-width: 44rem;
+}
+
+[data-md-color-scheme="slate"] .keshier-hero-title {
+  background: linear-gradient(135deg, #ffffff 30%, #a1b1ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.keshier-hero-subtitle {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 39rem;
+  margin: 0 auto 1.6rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.keshier-install-box {
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+  text-align: left;
+}
+
+.keshier-cta-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Terminal / API showcase */
+.keshier-terminal {
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid #241c57;
+  background: #0d0436;
+  box-shadow: 0 20px 50px rgba(4, 0, 24, 0.55);
+  margin: 2rem 0;
+}
+
+.keshier-terminal__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  background: #14084a;
+  border-bottom: 1px solid #241c57;
+}
+
+.keshier-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.keshier-dot--red { background: #ef4444; }
+.keshier-dot--yellow { background: #f59e0b; }
+.keshier-dot--green { background: #22c55e; }
+
+.keshier-terminal__title {
+  margin-left: 0.5rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: #a7b1e6;
+}
+
+.keshier-terminal pre {
+  margin: 0 !important;
+}
+
+.keshier-terminal pre > code {
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 0.8rem !important;
+  line-height: 1.55 !important;
+}
+
+.keshier-section-title {
+  text-align: center;
+  margin-top: 2.2rem !important;
+  margin-bottom: 1.2rem !important;
+}
+
+/* Polished grid cards — balanced 2x2 grid on landing page */
+.md-typeset .keshier-landing .grid.cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .md-typeset .keshier-landing .grid.cards {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+  background-color: #11063d;
+  border: 1px solid #241c57;
+  border-radius: 0.85rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover {
+  border-color: #543ef0;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(4, 0, 24, 0.55);
+}
+
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li {
+  border-radius: 0.85rem;
+  border: 1px solid #e3e6ff;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li:hover {
+  border-color: #412ad5;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(65, 42, 213, 0.1);
+}
+
+/* Subtle glass header in dark mode */
+[data-md-color-scheme="slate"] .md-header,
+[data-md-color-scheme="slate"] .md-tabs {
+  background-color: rgba(10, 0, 47, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1d144d;
+}
+
+/* Rounded code blocks */
+.md-typeset pre > code {
+  border-radius: 0.65rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .highlight pre > code {
+  border: 1px solid #221a54;
+}
